@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reestructuració Pedagògica — Mapes de Projectes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-blue:#D9E2E2;
+  --bg-beige:#EFE9DB;
+  --paper-raised:#F7F4EC;
+  --panel-blue:#E4EAE6;
+
+  --ink:#262A2E;
+  --ink-soft:#666B62;
+  --line:#C9C2AC;
+  --line-soft:#DDD7C4;
+
+  --brand-yellow:#E2A930;
+  --brand-yellow-deep:#B9821E;
+  --brand-blue:#5D7A8C;
+  --brand-blue-deep:#3E5A6C;
+
+  --science:#3B82F6;
+  --engineering:#F59E0B;
+  --art:#EC4899;
+  --maths:#10B981;
+  --technology:#8B5CF6;
+  --transversal:#8A8D85;
+
+  --accent: var(--brand-yellow);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{
+  font-family:'Inter',sans-serif;
+  background:
+    radial-gradient(ellipse 900px 620px at 8% -6%, rgba(93,122,140,.16), transparent 60%),
+    radial-gradient(ellipse 800px 700px at 100% 100%, rgba(226,169,48,.10), transparent 55%),
+    linear-gradient(155deg, var(--bg-blue) 0%, var(--bg-beige) 62%, var(--bg-beige) 100%);
+  color:var(--ink);
+  overflow:hidden;
+}
+.mono{font-family:'IBM Plex Mono',monospace;}
+h1,h2,h3,h4,.display{font-family:'Fraunces',serif;font-weight:500;letter-spacing:-.01em;}
+
+#deck{position:relative;height:100vh;width:100vw;}
+
+.slide{
+  position:absolute; inset:0;
+  display:flex; flex-direction:column;
+  padding:52px 72px 118px;
+  opacity:0; visibility:hidden;
+  transform:translateY(14px);
+  transition:opacity .5s ease, transform .5s ease, visibility 0s linear .5s;
+}
+.slide.active{
+  opacity:1; visibility:visible; transform:translateY(0);
+  transition:opacity .5s ease, transform .5s ease;
+}
+
+.eyebrow{
+  display:flex; align-items:center; gap:14px;
+  font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--ink-soft); margin-bottom:18px; flex-shrink:0;
+}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--brand-yellow);flex-shrink:0;}
+.eyebrow .rule{flex:1;height:1px;background:var(--line);}
+
+.slide h2.title{font-size:38px; line-height:1.06; max-width:900px; margin-bottom:14px; flex-shrink:0;}
+
+/* framed subtitle: used everywhere as the "textos enquadrats" treatment */
+.slide p, .slide .idesc, .phase-card p, .rank-step p, .eq-ex-card .calc,
+.scope-card p, .future-item p, .map-copy p, .cover-sub, .cover-foot .col{
+  text-align:justify; text-justify:inter-word;
+}
+.frame-box{
+  border:1px solid var(--line); border-radius:10px; background:var(--paper-raised);
+  padding:24px; display:flex; align-items:center;
+}
+.slide .subtitle{
+  color:var(--ink-soft); font-size:14.5px; line-height:1.55; max-width:100%;
+  margin-bottom:22px; flex-shrink:0; border-left:2px solid var(--brand-yellow);
+  padding:2px 0 2px 16px; text-align:justify; text-justify:inter-word;
+}
+
+.slide-body{flex:1; min-height:0; display:flex; flex-direction:column; overflow-y:auto; padding-bottom:4px;}
+
+/* ---------- Footer nav ---------- */
+#nav{
+  position:absolute; left:72px; right:72px; bottom:30px;
+  display:flex; align-items:center; gap:18px;
+  font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink-soft);
+}
+#nav .count{white-space:nowrap;}
+#navline{flex:1; height:1px; background:var(--line-soft); position:relative;}
+#navline .fill{position:absolute; top:0; left:0; height:1px; background:var(--brand-yellow-deep); transition:width .45s ease;}
+.navdots{display:flex; gap:8px;}
+.navdots button{
+  width:8px;height:8px;border-radius:50%;border:1px solid var(--line);background:transparent;cursor:pointer;padding:0;
+  transition:background .2s, border-color .2s, transform .2s;
+}
+.navdots button.on{background:var(--brand-yellow-deep); border-color:var(--brand-yellow-deep); transform:scale(1.25);}
+.arrows{display:flex; gap:6px;}
+.arrows button{
+  width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--paper-raised);
+  cursor:pointer;color:var(--ink); font-size:15px; display:flex;align-items:center;justify-content:center;
+  transition:border-color .2s, background .2s;
+}
+.arrows button:hover{border-color:var(--brand-yellow-deep); color:var(--brand-yellow-deep);}
+.arrows button:focus-visible, .navdots button:focus-visible, .btn:focus-visible{outline:2px solid var(--brand-yellow-deep); outline-offset:3px;}
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-flex; align-items:center; gap:10px;
+  padding:12px 22px; border-radius:999px; border:1.4px solid var(--ink);
+  background:var(--ink); color:var(--bg-beige); text-decoration:none;
+  font-size:13.5px; font-weight:500; cursor:pointer; width:fit-content;
+  transition:background .2s, color .2s, border-color .2s, transform .15s;
+}
+.btn:hover{background:var(--brand-yellow); border-color:var(--brand-yellow-deep); color:var(--ink); transform:translateY(-1px);}
+.btn.ghost{background:transparent; color:var(--ink);}
+.btn.ghost:hover{background:var(--brand-yellow); border-color:var(--brand-yellow-deep); color:var(--ink);}
+.btn svg{width:13px;height:13px;}
+
+/* =====================================================
+   SLIDE 0 — PORTADA
+   ===================================================== */
+.cover-slide{justify-content:space-between; padding:52px 72px 118px;}
+.brandmark{display:flex; align-items:center; gap:14px; flex-shrink:0;}
+.brandmark img{height:60px; width:auto; display:block;}
+
+.cover-main{flex:1; display:flex; flex-direction:column; justify-content:center; gap:22px; max-width:1000px;}
+.cover-main .kicker{font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft); display:flex; align-items:center; gap:14px;}
+.cover-main .kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--brand-yellow);}
+.cover-title-frame{position:relative; padding-left:26px;}
+.cover-title-frame::before{
+  content:''; position:absolute; left:0; top:6px; bottom:6px; width:5px; border-radius:3px; background:var(--brand-yellow);
+}
+.cover-main h1{font-size:76px; line-height:1.02; margin-bottom:14px;}
+.cover-main .cover-sub{font-size:21px; color:var(--brand-blue-deep); font-family:'Fraunces',serif; font-style:italic; text-align:left;}
+
+.cover-foot{display:grid; grid-template-columns:1fr 1fr 1fr; gap:0; flex-shrink:0; border-top:1px solid var(--line); padding-top:18px;}
+.cover-foot .col{
+  padding:0 24px; font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--ink-soft); line-height:1.7;
+  border-left:1px solid var(--line);
+}
+.cover-foot .col:first-child{padding-left:0; border-left:none;}
+.cover-foot .col b{color:var(--ink); display:block; font-family:'Inter',sans-serif; font-size:13.5px; font-weight:600; margin-bottom:3px;}
+
+/* =====================================================
+   SLIDE 0.5 — ÍNDEX
+   ===================================================== */
+.index-grid{flex:1; display:grid; grid-template-columns:1fr 1fr; gap:16px; align-content:center;}
+.index-item{
+  display:grid; grid-template-columns:44px 1fr; gap:16px; align-items:start;
+  padding:24px; cursor:pointer; border:1px solid var(--line); border-radius:12px;
+  background:var(--paper-raised); transition:border-color .2s, transform .15s, background .2s;
+}
+.index-item:hover{border-color:var(--brand-yellow-deep); transform:translateY(-2px); background:#FCFAF3;}
+.index-item .inum{font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--brand-yellow-deep); font-weight:600;}
+.index-item .ititle{font-size:18px; font-family:'Fraunces',serif; font-weight:500; display:block;}
+.index-item .idesc{display:block; font-family:'Inter',sans-serif; font-size:12.5px; color:var(--ink-soft); font-weight:400; margin-top:4px;}
+
+/* =====================================================
+   SLIDE 1 — CRONOLOGIA
+   ===================================================== */
+.timeline-wrap{flex:1; display:flex; flex-direction:column; justify-content:center;}
+.timeline-track{position:relative; height:4px; background:var(--line); margin:0; border-radius:3px; overflow:hidden; display:flex;}
+.timeline-track .seg-blue{height:100%; width:75%; background:linear-gradient(90deg, var(--brand-blue-deep), var(--brand-blue));}
+.timeline-track .seg-yellow{height:100%; width:25%; background:linear-gradient(90deg, var(--brand-yellow-deep), var(--brand-yellow));}
+.tl-months{display:flex; justify-content:space-between; margin-top:10px;}
+.tl-months span{font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--ink-soft); letter-spacing:.06em;}
+.tl-phases{display:grid; grid-template-columns:2fr 1fr; gap:24px; margin-top:44px; flex:1;}
+.phase-card{
+  border:1px solid var(--line); border-radius:14px;
+  padding:24px; position:relative; display:flex; flex-direction:column; justify-content:center;
+  color:#22303A;
+}
+.phase-card.p1{background:linear-gradient(135deg, #C3D6DE 0%, #E7ECE7 100%); border-color:#B7CCD6;}
+.phase-card.p2{background:linear-gradient(135deg, #F3D98A 0%, #F8ECC6 100%); border-color:#E8CC86;}
+.phase-card .tag{font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:#57646B; margin-bottom:10px;}
+.phase-card h3{font-size:27px; margin-bottom:12px; color:#22303A;}
+.phase-card p{color:#3E4B50; font-size:14.5px; line-height:1.6;}
+
+/* =====================================================
+   SLIDE 2 — MAPA DINÀMIC
+   ===================================================== */
+.map-slide-body{flex:1; display:grid; grid-template-columns:1fr 1.7fr; gap:32px; min-height:0;}
+.map-copy{display:flex; flex-direction:column; gap:16px; min-height:0;}
+.map-copy .frame-box p{color:var(--ink-soft); font-size:14px; line-height:1.65;}
+.map-legend{
+  display:flex; flex-direction:column; gap:11px; border:1px solid var(--line); border-radius:10px;
+  background:var(--paper-raised); padding:24px;
+}
+.map-legend .row{display:flex; align-items:center; gap:10px; font-size:12.8px; color:var(--ink-soft);}
+.map-legend .line-swatch{width:22px; height:0; border-top:3px solid; flex-shrink:0;}
+.map-legend .line-swatch.dashed{border-top-style:dashed;}
+.map-copy .btn{margin-top:auto;}
+
+.map-frame-wrap{
+  position:relative; border:1px solid var(--line); border-radius:12px; overflow:hidden;
+  background:var(--paper-raised); box-shadow:0 10px 30px -18px rgba(38,42,46,.35);
+  display:flex; flex-direction:column; min-height:0;
+}
+.map-frame-wrap.expanded{
+  position:fixed; inset:28px; z-index:999; box-shadow:0 30px 70px -20px rgba(20,24,28,.45);
+}
+.mm-topbar{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:12px 16px; border-bottom:1px solid var(--line); flex-shrink:0; background:var(--paper-raised);
+}
+.map-tag{background:transparent; font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft);}
+.mm-controls{display:flex; align-items:center; gap:6px;}
+.mm-controls button{
+  border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:8px; cursor:pointer;
+  font-family:'IBM Plex Mono',monospace; font-size:12px; padding:6px 10px; display:flex; align-items:center; gap:5px;
+  transition:border-color .2s, background .2s;
+}
+.mm-controls button:hover{border-color:var(--brand-yellow-deep); background:#FBF1DC;}
+.mm-controls button.expand-btn{font-family:'Inter',sans-serif; font-weight:500;}
+
+.mm-body{flex:1; display:flex; min-height:0;}
+.mm-canvas-area{
+  flex:1; position:relative; overflow:hidden; cursor:grab; min-width:0;
+  background:
+    radial-gradient(ellipse 500px 400px at 15% 10%, rgba(93,122,140,.10), transparent 60%),
+    radial-gradient(ellipse 500px 400px at 90% 90%, rgba(226,169,48,.08), transparent 60%),
+    var(--bg-beige);
+}
+.mm-canvas-area.dragging{cursor:grabbing;}
+.mm-canvas-area svg{position:absolute; top:0; left:0;}
+
+.mm-detail{
+  width:340px; flex-shrink:0; border-left:1px solid var(--line); background:var(--paper-raised);
+  padding:22px; overflow-y:auto; display:flex; flex-direction:column;
+}
+.mm-detail-empty{color:var(--ink-soft); font-size:13px; line-height:1.6; margin:auto 0;}
+.mm-detail .d-title{font-family:'Fraunces',serif; font-size:19px; font-weight:500; margin-bottom:10px;}
+.mm-detail .d-badges{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;}
+.mm-detail .d-badge{font-size:10.5px; padding:4px 9px; border-radius:999px; background:var(--panel-blue); color:var(--brand-blue-deep); font-weight:600; font-family:'IBM Plex Mono',monospace;}
+.mm-detail .d-badge.entry{background:var(--brand-yellow); color:#5C4110;}
+.mm-detail .d-desc{font-size:12.8px; line-height:1.62; color:var(--ink-soft); text-align:justify; margin-bottom:16px;}
+.mm-detail .d-sub{display:flex; align-items:baseline; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-soft); margin-bottom:8px;}
+.mm-detail .d-sub .d-sub-count{font-weight:400; text-transform:none; letter-spacing:0; color:var(--ink-soft);}
+.mm-detail .d-skills{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px;}
+.mm-detail .d-skill{
+  display:flex; align-items:center; gap:6px; font-size:11px; padding:4px 6px 4px 10px;
+  border-radius:999px; border:1px solid var(--line-soft); color:var(--ink); background:#fff;
+}
+.mm-detail .d-skill .xp{font-family:'IBM Plex Mono',monospace; font-size:9.5px; font-weight:700; color:#fff; background:var(--brand-blue-deep); padding:2px 7px; border-radius:999px;}
+.mm-detail .d-edges .d-edge-row{display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding:8px 0; border-bottom:1px dashed var(--line-soft); font-size:12.3px;}
+.mm-detail .d-edges .d-edge-row:last-child{border-bottom:none;}
+.mm-detail .d-edges .d-edge-name{display:flex; flex-direction:column;}
+.mm-detail .d-edges .d-edge-lvl{font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--ink-soft); margin-top:2px;}
+.mm-detail .d-edges .d-edge-pct{font-family:'IBM Plex Mono',monospace; font-weight:700; color:var(--brand-blue-deep); flex-shrink:0;}
+
+
+/* =====================================================
+   SLIDE 3 — RANKS (metodologia)
+   ===================================================== */
+.rank-slide-body{flex:1; display:grid; grid-template-columns:0.85fr 1.4fr; gap:28px; min-height:0;}
+.rank-steps{display:flex; flex-direction:column; gap:16px; min-height:0;}
+.rank-step{
+  border:1px solid var(--line); border-radius:14px; background:var(--paper-raised);
+  padding:24px; flex:1; display:flex; flex-direction:column; justify-content:center; position:relative; overflow:hidden;
+}
+.rank-step::before{content:''; position:absolute; left:0; top:0; bottom:0; width:4px;}
+.rank-step.s1::before{background:var(--brand-blue-deep);}
+.rank-step.s2::before{background:var(--brand-yellow);}
+.rank-step .stag{font-family:'IBM Plex Mono',monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-soft); margin-bottom:6px;}
+.rank-step h4{font-size:16.5px; margin-bottom:7px;}
+.rank-step p{font-size:13px; color:var(--ink-soft); line-height:1.55;}
+.rank-scale-bar{height:10px; border-radius:7px; background:linear-gradient(90deg,#DCD6C4, var(--brand-yellow-deep)); position:relative; margin-top:4px;}
+.rank-scale-labels{display:flex; justify-content:space-between; margin-top:8px; font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--ink-soft);}
+
+.rank-table-frame{
+  border:1px solid var(--line); border-radius:14px; padding:24px; background:var(--paper-raised);
+  display:flex; flex-direction:column; min-height:0;
+}
+.rank-table-frame .rt-head{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:16px; flex-shrink:0;}
+.rank-table-frame .rt-head h4{font-size:16px; font-family:'Fraunces',serif; font-weight:500;}
+.rank-table-frame .rt-head span{font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--ink-soft);}
+.rank-scroll{flex:1; min-height:0; overflow-y:auto; padding-right:14px;}
+.rank-scroll::-webkit-scrollbar{width:9px;}
+.rank-scroll::-webkit-scrollbar-track{background:var(--line-soft); border-radius:6px;}
+.rank-scroll::-webkit-scrollbar-thumb{background:var(--brand-yellow-deep); border-radius:6px;}
+.rank-scroll{scrollbar-width:thin; scrollbar-color:var(--brand-yellow-deep) var(--line-soft);}
+table.rank-table{width:100%; height:100%; border-collapse:collapse; table-layout:fixed;}
+table.rank-table col.c-label{width:19%;}
+table.rank-table th{
+  font-family:'IBM Plex Mono',monospace; font-weight:500; font-size:10px; text-transform:uppercase;
+  letter-spacing:.03em; color:var(--ink-soft); text-align:center; padding:0 3px 12px; border-bottom:1.4px solid var(--ink);
+  position:sticky; top:0; background:var(--paper-raised); z-index:2; white-space:nowrap;
+}
+table.rank-table th:first-child{text-align:left;}
+table.rank-table td{
+  text-align:center; padding:16px 3px; border-bottom:1px solid var(--line-soft);
+  font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--ink); white-space:nowrap;
+}
+table.rank-table td.bloclabel{text-align:left; font-weight:600; white-space:nowrap;}
+table.rank-table td.bloclabel .rng{display:block; color:var(--ink-soft); font-weight:400; font-size:10.5px; margin-top:2px;}
+
+/* =====================================================
+   SLIDE 4 — XP FORMULA
+   ===================================================== */
+.xp-slide-body{flex:1; display:grid; grid-template-rows:1fr auto; gap:28px; min-height:0;}
+.equation{
+  display:flex; align-items:center; justify-content:center; gap:30px; flex-wrap:wrap;
+  border:1px solid var(--line); border-radius:16px; background:var(--paper-raised);
+  padding:44px;
+}
+.eq-part{font-family:'Fraunces',serif; font-size:64px; font-weight:500;}
+.eq-op{font-family:'Fraunces',serif; font-size:64px; color:var(--ink-soft); font-weight:400;}
+.eq-tag{display:flex; flex-direction:column; align-items:center; gap:6px;}
+.eq-tag .lbl{font-family:'IBM Plex Mono',monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-soft);}
+.eq-examples{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+.eq-ex-card{border:1px solid var(--line); border-radius:12px; padding:24px; background:var(--paper-raised); display:flex; flex-direction:column; justify-content:center;}
+.eq-ex-card .r{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-soft); margin-bottom:8px;}
+.eq-ex-card .calc{font-size:14.5px; color:var(--ink-soft); margin-bottom:6px;}
+.eq-ex-card .xp{font-family:'Fraunces',serif; font-size:30px;}
+.eq-ex-card .xp span{font-size:14px; color:var(--ink-soft); font-family:'Inter',sans-serif; font-weight:500;}
+
+/* =====================================================
+   SLIDE 5 — THRESHOLDS
+   ===================================================== */
+.th-slide-body{flex:1; display:grid; grid-template-columns:1.1fr 1fr; grid-template-rows:1fr; align-items:stretch; gap:32px; min-height:0;}
+.th-table-frame{
+  border:1px solid var(--line); border-radius:14px; background:var(--paper-raised);
+  padding:24px 8px 24px 28px; display:flex; flex-direction:column; min-height:0; height:100%; overflow:hidden;
+}
+.th-scroll{
+  flex:1; min-height:0; overflow-y:auto; padding-right:18px;
+}
+.th-scroll::-webkit-scrollbar{width:9px;}
+.th-scroll::-webkit-scrollbar-track{background:var(--line-soft); border-radius:6px;}
+.th-scroll::-webkit-scrollbar-thumb{background:var(--brand-yellow-deep); border-radius:6px;}
+.th-scroll{scrollbar-width:thin; scrollbar-color:var(--brand-yellow-deep) var(--line-soft);}
+table.th-table{width:100%; border-collapse:collapse; font-size:13.5px; table-layout:fixed;}
+table.th-table col.c-lvl{width:26%;}
+table.th-table col.c-num{width:24.66%;}
+table.th-table th{
+  text-align:right; font-family:'IBM Plex Mono',monospace; font-weight:500; font-size:10.5px;
+  text-transform:uppercase; letter-spacing:.07em; color:var(--ink-soft); padding:0 0 11px;
+  border-bottom:1.4px solid var(--ink); position:sticky; top:0; background:var(--paper-raised); z-index:2;
+}
+table.th-table th:first-child{text-align:left;}
+table.th-table td{padding:12px 0; border-bottom:1px solid var(--line-soft); text-align:right;}
+table.th-table td.lvl{font-family:'IBM Plex Mono',monospace; color:var(--ink-soft); text-align:left;}
+table.th-table td.num{font-family:'IBM Plex Mono',monospace; text-align:right; padding-right:4px;}
+.scope-cards{display:flex; flex-direction:column; gap:14px; min-height:0; flex:1; height:100%;}
+.scope-card{
+  border:1px solid var(--line); border-radius:12px; padding:22px; background:var(--paper-raised);
+  position:relative; overflow:hidden; flex:1; display:flex; flex-direction:column; justify-content:center; min-height:0;
+}
+.scope-card::before{content:''; position:absolute; left:0; top:0; bottom:0; width:4px;}
+.scope-card.skill::before{background:var(--brand-blue);}
+.scope-card.branch::before{background:var(--brand-blue-deep);}
+.scope-card.global::before{background:var(--brand-yellow);}
+.scope-card .tag{font-family:'IBM Plex Mono',monospace; font-size:9.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-soft); margin-bottom:5px;}
+.scope-card h4{font-size:14.5px; margin-bottom:6px;}
+.scope-card p{font-size:11.8px; color:var(--ink-soft); line-height:1.5;}
+.scope-cards .btn{flex:0 0 auto;}
+
+/* =====================================================
+   SLIDE 6 — ANÀLISI GLOBAL
+   ===================================================== */
+.g-slide-body{flex:1; display:flex; flex-direction:column; gap:18px; min-height:0;}
+
+.g-top{
+  border:1px solid var(--line); border-radius:14px; background:var(--paper-raised);
+  padding:24px; display:flex; align-items:center; gap:30px; flex-shrink:0;
+}
+.g-total{flex-shrink:0; padding-right:28px; border-right:1px solid var(--line); text-align:left;}
+.g-total .num{font-family:'Fraunces',serif; font-size:38px; line-height:1;}
+.g-total .lbl{font-family:'IBM Plex Mono',monospace; font-size:10px; text-transform:uppercase; color:var(--ink-soft); letter-spacing:.05em; margin-top:6px; max-width:110px; line-height:1.4;}
+.g-cats{flex:1; display:flex; gap:28px;}
+.g-cat-item{flex:1; min-width:0;}
+.g-cat-item .top{display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:7px;}
+.g-cat-item .top .name{font-weight:500;}
+.g-cat-item .top .val{font-family:'IBM Plex Mono',monospace; color:var(--ink-soft);}
+.g-cat-item .bar-bg{height:8px; border-radius:5px; background:var(--line-soft); overflow:hidden;}
+.g-cat-item .bar-fill{height:100%; border-radius:5px;}
+
+.status-accordions{display:flex; align-items:flex-start; gap:16px; flex:1; min-height:0;}
+.status-acc{
+  flex:1; min-width:0; border:1px solid var(--line); border-radius:14px; background:var(--paper-raised);
+  display:flex; flex-direction:column; overflow:hidden; min-height:0;
+}
+.status-acc::before{content:''; display:block; height:4px; flex-shrink:0;}
+.status-acc.validats::before{background:var(--brand-blue-deep);}
+.status-acc.revisio::before{background:var(--brand-yellow);}
+.status-acc.rebutjats::before{background:#B5604A;}
+.acc-header{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:20px 22px; cursor:pointer; flex-shrink:0; background:none; border:none; width:100%; text-align:left;
+  font-family:'Inter',sans-serif;
+}
+.acc-header .tag{font-family:'IBM Plex Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-soft); margin-bottom:4px;}
+.acc-header h4{font-size:15.5px; font-weight:500;}
+.acc-header .right{display:flex; align-items:center; gap:10px; flex-shrink:0;}
+.acc-header .num{font-family:'Fraunces',serif; font-size:30px;}
+.acc-header .chev{color:var(--ink-soft); font-size:13px; transition:transform .25s ease; flex-shrink:0;}
+.status-acc.open .acc-header .chev{transform:rotate(180deg);}
+.acc-body{max-height:0; overflow:hidden; transition:max-height .3s ease; border-top:1px solid transparent;}
+.status-acc.open .acc-body{max-height:1000px; border-top-color:var(--line);}
+.acc-scroll{max-height:272px; overflow-y:auto; padding:18px 22px;}
+.acc-scroll::-webkit-scrollbar{width:8px;}
+.acc-scroll::-webkit-scrollbar-track{background:var(--line-soft); border-radius:6px;}
+.acc-scroll::-webkit-scrollbar-thumb{background:var(--brand-yellow-deep); border-radius:6px;}
+.acc-scroll{scrollbar-width:thin; scrollbar-color:var(--brand-yellow-deep) var(--line-soft);}
+.acc-row{margin-bottom:17px;}
+.acc-row:last-child{margin-bottom:0;}
+.acc-row .top{display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:6px;}
+.acc-row .top .name{color:var(--ink); font-weight:500;}
+.acc-row .top .val{font-family:'IBM Plex Mono',monospace; color:var(--ink-soft); flex-shrink:0; padding-left:10px;}
+.acc-row .bar-bg{height:7px; border-radius:4px; background:var(--line-soft); overflow:hidden;}
+.acc-row .bar-fill{height:100%; border-radius:4px;}
+.acc-empty{font-size:12.5px; color:var(--ink-soft); font-style:italic; padding:4px 0;}
+
+/* =====================================================
+   SLIDE 7 — FUTUR (format cronograma amb connectors clars)
+   ===================================================== */
+.roadmap-body{flex:1; display:flex; flex-direction:column; min-height:0; gap:0;}
+
+.roadmap-stepper{display:grid; grid-template-columns:repeat(5,1fr); flex-shrink:0;}
+.step{position:relative; display:flex; flex-direction:column; align-items:center; gap:8px; padding-bottom:2px;}
+.step .dot{
+  width:15px; height:15px; border-radius:50%; background:var(--paper-raised); border:3px solid var(--line);
+  z-index:2; flex-shrink:0;
+}
+.step.work .dot{border-color:var(--brand-blue-deep);}
+.step.pause .dot{border-color:var(--ink-soft);}
+.step.future .dot{border-color:var(--brand-yellow-deep); background:var(--brand-yellow);}
+.step:not(:last-child)::after{
+  content:''; position:absolute; top:7px; left:calc(50% + 10px); width:calc(100% - 8px); height:3px; z-index:1;
+}
+.step.work:not(:last-child)::after{background:var(--brand-blue-deep);}
+.step.pause:not(:last-child)::after{background:repeating-linear-gradient(90deg, var(--ink-soft) 0 5px, transparent 5px 10px);}
+.step .period{font-family:'IBM Plex Mono',monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-soft); text-align:center; line-height:1.3; padding:0 4px;}
+
+.roadmap-stems{display:grid; grid-template-columns:repeat(5,1fr); flex-shrink:0; height:22px;}
+.stem{display:flex; justify-content:center;}
+.stem .line{width:2px; height:100%; background:var(--brand-blue-deep);}
+.stem.pause .line{background:repeating-linear-gradient(180deg, var(--ink-soft) 0 4px, transparent 4px 8px);}
+.stem.future .line{background:var(--brand-yellow-deep);}
+
+.roadmap-grid{flex:1; min-height:0; display:grid; grid-template-columns:repeat(5,1fr); gap:14px;}
+.roadmap-item{
+  border:1px solid var(--line); border-radius:12px; padding:20px 18px; background:var(--paper-raised);
+  display:flex; flex-direction:column; justify-content:flex-start; position:relative; overflow:hidden;
+}
+.roadmap-item::before{content:''; position:absolute; left:0; top:0; right:0; height:4px;}
+.roadmap-item.work::before{background:var(--brand-blue-deep);}
+.roadmap-item.pause::before{background:var(--ink-soft);}
+.roadmap-item.future::before{background:var(--brand-yellow);}
+.roadmap-item.pause{background:repeating-linear-gradient(135deg, var(--paper-raised) 0 14px, var(--panel-blue) 14px 28px); opacity:.8;}
+.roadmap-item .icon{width:34px; height:34px; margin-bottom:14px; flex-shrink:0;}
+.roadmap-item .icon svg{width:100%; height:100%;}
+.roadmap-item.work .icon svg{stroke:var(--brand-blue-deep);}
+.roadmap-item.pause .icon svg{stroke:var(--ink-soft);}
+.roadmap-item.future .icon svg{stroke:var(--brand-yellow-deep);}
+.roadmap-item .period{font-family:'IBM Plex Mono',monospace; font-size:9.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-soft); margin-bottom:9px;}
+.roadmap-item h4{font-size:15px; font-weight:500; margin-bottom:9px; line-height:1.28;}
+.roadmap-item p{font-size:11.8px; color:var(--ink-soft); line-height:1.52;}
+.roadmap-item ul{margin:0; padding-left:15px; flex:1; min-height:0; overflow-y:auto;}
+.roadmap-item li{font-size:10.6px; color:var(--ink-soft); line-height:1.42; margin-bottom:5px;}
+.roadmap-item ul::-webkit-scrollbar{width:5px;}
+.roadmap-item ul::-webkit-scrollbar-track{background:transparent;}
+.roadmap-item ul::-webkit-scrollbar-thumb{background:var(--brand-yellow-deep); border-radius:6px;}
+.roadmap-item ul{scrollbar-width:thin; scrollbar-color:var(--brand-yellow-deep) transparent;}
+.roadmap-item .filler{flex:1;}
+.roadmap-item .pause-tag{
+  margin-top:auto; align-self:flex-start; font-family:'IBM Plex Mono',monospace; font-size:9.5px;
+  color:var(--ink-soft); border:1px dashed var(--line); border-radius:999px; padding:4px 10px;
+}
+.roadmap-item .soon-btn{
+  margin-top:10px; align-self:flex-start; display:inline-flex; align-items:center; gap:6px;
+  font-family:'Inter',sans-serif; font-size:10.8px; font-weight:500; color:var(--ink-soft);
+  border:1px dashed var(--line); border-radius:999px; padding:6px 12px; cursor:not-allowed;
+  background:var(--paper-raised);
+}
+.roadmap-item .soon-btn .dot-soon{width:6px; height:6px; border-radius:50%; background:var(--brand-yellow); flex-shrink:0;}
+
+@media (max-width:900px){
+  .slide{padding:32px 20px 86px;}
+  .slide h2.title{font-size:28px;}
+  .map-slide-body, .rank-slide-body, .th-slide-body, .index-grid{grid-template-columns:1fr; overflow:auto;}
+  .roadmap-stepper, .roadmap-stems, .roadmap-grid{grid-template-columns:1fr; overflow:auto;}
+  .step::after{display:none;}
+  .g-top{flex-direction:column; align-items:flex-start;}
+  .g-total{border-right:none; border-bottom:1px solid var(--line); padding-right:0; padding-bottom:14px; width:100%;}
+  .status-accordions{flex-direction:column;}
+  .tl-phases{grid-template-columns:1fr;}
+  .eq-part, .eq-op{font-size:38px;}
+  .cover-main h1{font-size:44px;}
+  .cover-foot{grid-template-columns:1fr;}
+  #nav{left:20px; right:20px;}
+}
+</style>
+</head>
+<body>
+
+<div id="deck">
+
+  <!-- ============ SLIDE 0 — PORTADA ============ -->
+  <section class="slide active cover-slide" data-accent="engineering">
+    <div class="brandmark">
+      <img src="data:image/png;base64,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" alt="Ignite Nexus">
+    </div>
+
+    <div class="cover-main">
+      <div class="kicker"><span class="dot"></span>Presentació interna</div>
+      <div class="cover-title-frame">
+        <h1 class="display">Reestructuració<br>Pedagògica</h1>
+        <div class="cover-sub">Mapes de projectes</div>
+      </div>
+    </div>
+
+    <div class="cover-foot">
+      <div class="col"><b>Ignite Nexus</b>Robòtica &amp; Coding</div>
+      <div class="col"><b>Àmbit</b>Anàlisi de projectes</div>
+      <div class="col"><b>Data</b>Dijous 23 de juliol de 2026</div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 0.5 — ÍNDEX ============ -->
+  <section class="slide" data-accent="transversal">
+    <div class="eyebrow"><span class="dot"></span>Índex<span class="rule"></span></div>
+    <h2 class="title">Què veurem</h2>
+    <p class="subtitle">Set blocs: del procés de treball fins a la proposta de futur.</p>
+
+    <div class="slide-body">
+      <div class="index-grid" id="indexList"></div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 1 — CRONOLOGIA ============ -->
+  <section class="slide" data-accent="engineering">
+    <div class="eyebrow"><span class="dot"></span>01 — Procés<span class="rule"></span></div>
+    <h2 class="title">D'abril a juliol</h2>
+    <p class="subtitle">Dos blocs de treball consecutius: primer entendre a fons cada projecte, després traduir aquest coneixement en mapes navegables.</p>
+
+    <div class="slide-body">
+      <div class="timeline-wrap">
+        <div class="timeline-track"><div class="seg-blue"></div><div class="seg-yellow"></div></div>
+        <div class="tl-months">
+          <span>Abril</span><span>Maig</span><span>Juny</span><span>Juliol</span>
+        </div>
+
+        <div class="tl-phases">
+          <div class="phase-card p1">
+            <div class="tag">Abril — Juny</div>
+            <h3>Anàlisi de projectes</h3>
+            <p>Revisió individual de cada projecte de totes les eines i plataformes: definició de les habilitats STEAM que treballa i amb quina intensitat (rang 1–50), i també del nivell de dificultat de cada projecte.</p>
+          </div>
+          <div class="phase-card p2">
+            <div class="tag">Juliol</div>
+            <h3>Mapes de projectes</h3>
+            <p>Disseny de les rutes de progressió entre projectes: quin ve després de quin, i amb quin percentatge de recomanació.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 2 — MAPA DINÀMIC ============ -->
+  <section class="slide" data-accent="science">
+    <div class="eyebrow"><span class="dot"></span>02 — Mapes de projectes<span class="rule"></span></div>
+    <h2 class="title">Mapa de projectes</h2>
+    <p class="subtitle">Màquines motoritzades. Cada projecte connecta amb els següents mitjançant un percentatge de recomanació, segons si l'alumne l'ha superat o necessita reforç.</p>
+
+    <div class="slide-body map-slide-body">
+      <div class="map-copy">
+        <div class="frame-box">
+          <p>El mapa és dinàmic: clica un projecte per veure'n el detall i les seves connexions de sortida amb el <b>% de recomanació</b> cap al projecte següent.</p>
+        </div>
+        <div class="map-legend">
+          <div class="row"><span class="line-swatch" style="border-color:var(--brand-blue-deep);"></span> Progressió / reforç recomanat</div>
+          <div class="row"><span class="line-swatch dashed" style="border-color:var(--brand-yellow-deep);"></span> Ampliació (si era massa fàcil)</div>
+        </div>
+        <a class="btn" href="https://mapesdeprojectes.vercel.app/" target="_blank" rel="noopener">
+          Obrir la demo completa
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
+        </a>
+      </div>
+
+      <div class="map-frame-wrap" id="mmMapWrap">
+        <div class="mm-topbar">
+          <span class="map-tag">Demo en directe — Màquines Motoritzades</span>
+          <div class="mm-controls">
+            <button id="mmZoomOut" aria-label="Redueix">–</button>
+            <button id="mmZoomReset" aria-label="Ajusta a la vista">⤢</button>
+            <button id="mmZoomIn" aria-label="Amplia">+</button>
+            <button id="mmExpandBtn" class="expand-btn">Ampliar</button>
+          </div>
+        </div>
+        <div class="mm-body">
+          <div class="mm-canvas-area" id="mmCanvasArea">
+            <svg id="mmSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+          <div class="mm-detail" id="mmDetail">
+            <div class="mm-detail-empty">Selecciona un projecte del mapa per veure el detall, les hores i les connexions de sortida.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 3 — RANKS ============ -->
+  <section class="slide" data-accent="maths">
+    <div class="eyebrow"><span class="dot"></span>03 — Habilitats STEAM<span class="rule"></span></div>
+    <h2 class="title">Un rang de l'1 al 50</h2>
+    <p class="subtitle">El rang final surt de creuar dues coses: una nota de rúbrica (1–5) i el nivell de dificultat del projecte.</p>
+
+    <div class="slide-body rank-slide-body">
+      <div class="rank-steps">
+        <div class="rank-step s1">
+          <div class="stag">Pas 1</div>
+          <h4>Rúbrica base (1–5)</h4>
+          <p>Cada habilitat es puntua d'1 a 5 amb una rúbrica pròpia, segons com de present i central és dins del projecte. Aquesta nota fixa el <b>bloc</b> de 10 on caurà el rang final.</p>
+        </div>
+        <div class="rank-step s2">
+          <div class="stag">Pas 2</div>
+          <h4>Nivell del projecte</h4>
+          <p>Dins d'aquest bloc, el nivell de dificultat del projecte (de Niv.1 a Niv.5, amb intervals intermedis) afina la posició exacta, donant el rang final de l'1 al 50.</p>
+          <div class="rank-scale-bar"></div>
+          <div class="rank-scale-labels"><span>1</span><span>50</span></div>
+        </div>
+      </div>
+
+      <div class="rank-table-frame">
+        <div class="rt-head">
+          <h4>Taula final de punts (escala 1–50)</h4>
+          <span>Rúbrica × Nivell de projecte</span>
+        </div>
+        <div class="rank-scroll">
+          <table class="rank-table">
+            <colgroup>
+              <col class="c-label">
+              <col><col><col><col><col><col><col><col><col>
+            </colgroup>
+            <thead>
+              <tr id="rankTableHead"></tr>
+            </thead>
+            <tbody id="rankTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 4 — XP FORMULA ============ -->
+  <section class="slide" data-accent="engineering">
+    <div class="eyebrow"><span class="dot"></span>04 — Sistema de punts<span class="rule"></span></div>
+    <h2 class="title">Com funcionen els punts</h2>
+    <p class="subtitle">Cada habilitat que treballa un projecte es tradueix directament en experiència (XP) amb una fórmula senzilla.</p>
+
+    <div class="slide-body xp-slide-body">
+      <div class="equation">
+        <div class="eq-tag"><span class="lbl">Experiència</span><span class="eq-part">XP</span></div>
+        <span class="eq-op">=</span>
+        <div class="eq-tag"><span class="lbl">Rang habilitat</span><span class="eq-part">Rang</span></div>
+        <span class="eq-op">×</span>
+        <div class="eq-tag"><span class="lbl">Multiplicador</span><span class="eq-part" style="color:var(--brand-yellow-deep);">4</span></div>
+      </div>
+
+      <div class="eq-examples">
+        <div class="eq-ex-card">
+          <div class="r">RANG 3 · Contacte</div>
+          <div class="calc">3 × 4</div>
+          <div class="xp">12 <span>XP</span></div>
+        </div>
+        <div class="eq-ex-card">
+          <div class="r">RANG 13 · Nuclear</div>
+          <div class="calc">13 × 4</div>
+          <div class="xp">52 <span>XP</span></div>
+        </div>
+        <div class="eq-ex-card">
+          <div class="r">RANG 50 · Màxim</div>
+          <div class="calc">50 × 4</div>
+          <div class="xp">200 <span>XP</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 5 — THRESHOLDS ============ -->
+  <section class="slide" data-accent="technology">
+    <div class="eyebrow"><span class="dot"></span>05 — Progressió<span class="rule"></span></div>
+    <h2 class="title">De nivell en nivell</h2>
+    <p class="subtitle">L'XP acumulada es compta en tres escales alhora, cadascuna amb els seus propis llindars per pujar de nivell.</p>
+
+    <div class="slide-body th-slide-body">
+      <div class="th-table-frame">
+        <div class="th-scroll">
+          <table class="th-table">
+            <colgroup>
+              <col class="c-lvl"><col class="c-num"><col class="c-num"><col class="c-num">
+            </colgroup>
+            <thead>
+              <tr><th>Nivell</th><th>Habilitat</th><th>Branca</th><th>Global</th></tr>
+            </thead>
+            <tbody id="thBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="scope-cards">
+        <div class="scope-card skill">
+          <div class="tag">Habilitat</div>
+          <h4>Nivell per habilitat</h4>
+          <p>Cada habilitat STEAM (p. ex. "Prototipatge Ràpid") acumula el seu propi XP i puja de nivell de manera independent.</p>
+        </div>
+        <div class="scope-card branch">
+          <div class="tag">Branca</div>
+          <h4>Nivell per branca</h4>
+          <p>Les habilitats s'agrupen en 6 branques (Ciència, Enginyeria, Art, Matemàtiques, Tecnologia, Transversal), que pugen de nivell sumant l'XP de les seves habilitats.</p>
+        </div>
+        <div class="scope-card global">
+          <div class="tag">Global</div>
+          <h4>Nivell global</h4>
+          <p>Tot l'XP de totes les branques alimenta un únic nivell general, reflex del progrés global de l'alumne.</p>
+        </div>
+        <a class="btn ghost" href="https://mapesdeprojectes.vercel.app/" target="_blank" rel="noopener">
+          Veure el perfil a la demo
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 6 — ANÀLISI GLOBAL ============ -->
+  <section class="slide" data-accent="art">
+    <div class="eyebrow"><span class="dot"></span>06 — Resultats<span class="rule"></span></div>
+    <h2 class="title">Què m'he trobat</h2>
+    <p class="subtitle">286 projectes analitzats en 16 eines i plataformes diferents, agrupats en 4 grans blocs.</p>
+
+    <div class="slide-body g-slide-body">
+      <div class="g-top">
+        <div class="g-total">
+          <div class="num" id="grandTotal">—</div>
+          <div class="lbl">Projectes analitzats en 16 eines/plataformes</div>
+        </div>
+        <div class="g-cats" id="catBars"></div>
+      </div>
+
+      <div class="status-accordions" id="statusAccordions">
+        <div class="status-acc validats" data-status="validats">
+          <button class="acc-header">
+            <div>
+              <div class="tag">Per assignatura</div>
+              <h4>Projectes validats</h4>
+            </div>
+            <div class="right"><span class="num" id="numValidats">—</span><span class="chev">▾</span></div>
+          </button>
+          <div class="acc-body"><div class="acc-scroll" id="accValidats"></div></div>
+        </div>
+
+        <div class="status-acc revisio" data-status="revisio">
+          <button class="acc-header">
+            <div>
+              <div class="tag">Per assignatura</div>
+              <h4>Necessiten revisió</h4>
+            </div>
+            <div class="right"><span class="num" id="numRevisio">—</span><span class="chev">▾</span></div>
+          </button>
+          <div class="acc-body"><div class="acc-scroll" id="accRevisio"></div></div>
+        </div>
+
+        <div class="status-acc rebutjats" data-status="rebutjats">
+          <button class="acc-header">
+            <div>
+              <div class="tag">Per assignatura</div>
+              <h4>Projectes rebutjats</h4>
+            </div>
+            <div class="right"><span class="num" id="numRebutjats">—</span><span class="chev">▾</span></div>
+          </button>
+          <div class="acc-body"><div class="acc-scroll" id="accRebutjats"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 7 — FUTUR (cronograma) ============ -->
+  <section class="slide" data-accent="transversal">
+    <div class="eyebrow"><span class="dot"></span>07 — Pròxims passos<span class="rule"></span></div>
+    <h2 class="title">Treball per al futur</h2>
+    <p class="subtitle">Full de ruta des del que queda de juliol fins al curs 2026/27, etapa rere etapa.</p>
+
+    <div class="slide-body roadmap-body">
+      <div class="roadmap-stepper">
+        <div class="step work"><div class="dot"></div><div class="period">Juliol<br>(el que queda)</div></div>
+        <div class="step pause"><div class="dot"></div><div class="period">Agost</div></div>
+        <div class="step work"><div class="dot"></div><div class="period">Última<br>setmana d'agost</div></div>
+        <div class="step work"><div class="dot"></div><div class="period">Setembre<br>— Desembre</div></div>
+        <div class="step future"><div class="dot"></div><div class="period">Curs<br>2026/27</div></div>
+      </div>
+
+      <div class="roadmap-stems">
+        <div class="stem work"><div class="line"></div></div>
+        <div class="stem pause"><div class="line"></div></div>
+        <div class="stem work"><div class="line"></div></div>
+        <div class="stem work"><div class="line"></div></div>
+        <div class="stem future"><div class="line"></div></div>
+      </div>
+
+      <div class="roadmap-grid">
+        <div class="roadmap-item work">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-1-8.9 5.5 5.5 0 0 1 10.6-1.9A4.5 4.5 0 0 1 17.5 18H7Z"/><path d="M12 12v6M12 12l-2.5 2.5M12 12l2.5 2.5"/></svg></div>
+          <div class="period">Etapa 1</div>
+          <h4>Pujar informació a Ignite Nexus</h4>
+          <p>Carregar tot l'anàlisi i els mapes a la plataforma, i definir la planificació del curs 2026/27.</p>
+        </div>
+
+        <div class="roadmap-item pause">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.2"/><path d="M3 20c1.8-3.6 5-5.5 9-5.5s7.2 1.9 9 5.5"/></svg></div>
+          <div class="period">Etapa 2</div>
+          <h4>Vacances</h4>
+          <p>Aturada de l'activitat fins al setembre. Cap tasca prevista.</p>
+          <div class="filler"></div>
+          <span class="pause-tag">✈ Pausa</span>
+        </div>
+
+        <div class="roadmap-item work">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="9" r="2.6"/><circle cx="16" cy="9" r="2.6"/><path d="M3.5 18c.7-2.6 2.4-4 4.5-4s3.8 1.4 4.5 4M11.5 18c.7-2.6 2.4-4 4.5-4s3.8 1.4 4.5 4"/></svg></div>
+          <div class="period">Etapa 3</div>
+          <h4>Coordinació amb els equips</h4>
+          <p>Parlar amb els coordinadors i revisar els mapes definits a cada grup i els projectes inicials.</p>
+        </div>
+
+        <div class="roadmap-item work">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M11 20V4M18 20v-7"/><path d="M3 20h18"/></svg></div>
+          <div class="period">Etapa 4</div>
+          <h4>Reporting i gamificació</h4>
+          <p>Desenvolupar el reporting de seguiment i definir la gamificació de l'espai.</p>
+        </div>
+
+        <div class="roadmap-item future">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.8 2.6 4.2 5.7 4.2 9.3 0 2-1 4-2 5.2l-.7-2.7-1.5 1.6-1.5-1.6-.7 2.7c-1-1.2-2-3.2-2-5.2C7.8 8.7 9.2 5.6 12 3Z"/><path d="M9.5 18.5 8 21M14.5 18.5 16 21"/></svg></div>
+          <div class="period">Etapa 5</div>
+          <h4>Consolidació del curs</h4>
+          <ul>
+            <li>Validar els projectes en revisió.</li>
+            <li>Nou contingut amb la Marta i la Xènia.</li>
+            <li>Funcionament entre grups i formació al professorat.</li>
+            <li>Generació de presentacions mitjançant IA.</li>
+          </ul>
+          <span class="soon-btn"><span class="dot-soon"></span>Exemple (MakeCode) — enllaç properament</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ============ NAV ============ -->
+<div id="nav">
+  <span class="count mono"><span id="navCurrent">01</span> / <span id="navTotal">09</span></span>
+  <div id="navline"><div class="fill" id="navFill"></div></div>
+  <div class="navdots" id="navDots"></div>
+  <div class="arrows">
+    <button id="prevBtn" aria-label="Diapositiva anterior">‹</button>
+    <button id="nextBtn" aria-label="Diapositiva següent">›</button>
+  </div>
+</div>
+
+<script>
+
+const ACCENTS = {
+  science:'#3B82F6', engineering:'#F59E0B', art:'#EC4899',
+  maths:'#10B981', technology:'#8B5CF6', transversal:'#8A8D85'
+};
+const slides = Array.from(document.querySelectorAll('.slide'));
+const total = slides.length;
+let idx = 0;
+
+const dotsWrap = document.getElementById('navDots');
+slides.forEach((s,i)=>{
+  const b = document.createElement('button');
+  b.addEventListener('click', ()=>goTo(i));
+  dotsWrap.appendChild(b);
+});
+
+function render(){
+  slides.forEach((s,i)=>s.classList.toggle('active', i===idx));
+  Array.from(dotsWrap.children).forEach((d,i)=>d.classList.toggle('on', i===idx));
+  document.getElementById('navCurrent').textContent = String(idx+1).padStart(2,'0');
+  document.getElementById('navFill').style.width = ((idx+1)/total*100)+'%';
+}
+function goTo(i){ idx = Math.max(0, Math.min(total-1, i)); render(); }
+document.getElementById('prevBtn').addEventListener('click', ()=>goTo(idx-1));
+document.getElementById('nextBtn').addEventListener('click', ()=>goTo(idx+1));
+window.addEventListener('keydown', (e)=>{
+  if(['ArrowRight','PageDown',' '].includes(e.key)){ e.preventDefault(); goTo(idx+1); }
+  if(['ArrowLeft','PageUp'].includes(e.key)){ e.preventDefault(); goTo(idx-1); }
+});
+let touchX=null;
+window.addEventListener('touchstart', e=>touchX=e.touches[0].clientX);
+window.addEventListener('touchend', e=>{
+  if(touchX===null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  if(Math.abs(dx)>60){ dx<0 ? goTo(idx+1) : goTo(idx-1); }
+  touchX=null;
+});
+document.getElementById('navTotal').textContent = String(total).padStart(2,'0');
+render();
+
+/* ---------- Índex: llista clicable ---------- */
+const indexItems = [
+  ['01','Cronologia del procés','Abril–Juny anàlisi, Juliol mapes', 2],
+  ['02','Mapes de projectes','Demo — Màquines Motoritzades', 3],
+  ['03','Habilitats STEAM','Rangs de l\'1 al 50 per projecte', 4],
+  ['04','Sistema de punts','Fórmula XP = Rang × 4', 5],
+  ['05','Nivells i progressió','Habilitat, branca i global', 6],
+  ['06','Anàlisi global','Validats, en revisió i rebutjats', 7],
+  ['07','Treball futur','Full de ruta fins al curs 26/27', 8],
+];
+const indexWrap = document.getElementById('indexList');
+indexItems.forEach(([num,title,desc,targetIdx])=>{
+  const el = document.createElement('div');
+  el.className = 'index-item';
+  el.innerHTML = `
+    <span class="inum">${num}</span>
+    <div><span class="ititle">${title}</span><span class="idesc">${desc}</span></div>`;
+  el.addEventListener('click', ()=>goTo(targetIdx));
+  indexWrap.appendChild(el);
+});
+
+/* ---------- Slide 3: taula real rúbrica (1-5) × nivell de projecte -> rang 1-50 ---------- */
+const NIV_COLS = ['Niv.1','Niv.1-2','Niv.2','Niv.2-3','Niv.3','Niv.3-4','Niv.4','Niv.4-5','Niv.5'];
+const rankTable = [
+  [1,'1–10',  [1,2,3,4,5,6,7,null,9,10]],
+  [2,'11–20', [11,12,13,14,15,16,17,null,19,20]],
+  [3,'21–30', [21,22,23,24,25,26,27,null,29,30]],
+  [4,'31–40', [31,32,33,34,35,36,37,null,39,40]],
+  [5,'41–50', [41,42,43,44,45,46,47,null,49,50]],
+];
+// nota: cada fila té 10 posicions (bloc de 10) però només 9 columnes Niv.,
+// la posició "null" (vuitena, ex. 8/18/28...) queda sense assignar en la teva taula.
+const rankHead = document.getElementById('rankTableHead');
+rankHead.innerHTML = '<th>Rúbrica</th>' + NIV_COLS.map(n=>`<th>${n}</th>`).join('');
+const rankBody = document.getElementById('rankTableBody');
+rankTable.forEach(([rubrica,bloc,vals])=>{
+  const cells = vals.filter((_,i)=>i!==7); // treu la posició buida (8a) per encaixar amb les 9 columnes Niv.
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td class="bloclabel">Rúbrica ${rubrica}<span class="rng">(${bloc})</span></td>` +
+    cells.map(v=>`<td>${v}</td>`).join('');
+  rankBody.appendChild(tr);
+});
+
+
+/* ---------- Slide 7 (Progressió): thresholds table — 30 nivells, dades reals ---------- */
+const thresholds = [
+  [1,0,0,0],[2,80,240,1040],[3,240,720,3120],[4,480,1440,6240],[5,800,2400,10400],
+  [6,1200,3600,15600],[7,1680,5040,21840],[8,2240,6720,29120],[9,2880,8640,37440],[10,3600,10800,46800],
+  [11,4400,13200,57200],[12,5280,15840,68640],[13,6240,18720,81120],[14,7280,21840,94640],[15,8400,25200,109200],
+  [16,9600,28800,124800],[17,10880,32640,141440],[18,12240,36720,159120],[19,13680,41040,177840],[20,15200,45600,197600],
+  [21,16800,50400,218400],[22,18480,55440,240240],[23,20240,60720,263120],[24,22080,66240,287040],[25,24000,72000,312000],
+  [26,26000,78000,338000],[27,28080,84240,365040],[28,30240,90720,393120],[29,32480,97440,422240],[30,34800,104400,452400],
+];
+const thBody = document.getElementById('thBody');
+thresholds.forEach(([lvl,sk,br,gl])=>{
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td class="lvl">Nivell ${lvl}</td><td class="num">${sk.toLocaleString('ca-ES')}</td><td class="num">${br.toLocaleString('ca-ES')}</td><td class="num">${gl.toLocaleString('ca-ES')}</td>`;
+  thBody.appendChild(tr);
+});
+
+/* ---------- Slide 6: dades reals de validacio (NIVELL_PROJECTES_v3.xlsx) ---------- */
+const PER_SUBJECT = {"MM":{"validats":10,"revisio":7,"rebutjats":11,"label":"Màquines Motoritzades"},"WD1":{"validats":6,"revisio":12,"rebutjats":9,"label":"WeDo 1.0"},"WD2":{"validats":9,"revisio":13,"rebutjats":3,"label":"WeDo 2.0"},"EV3":{"validats":6,"revisio":5,"rebutjats":1,"label":"LEGO Mindstorms EV3"},"NEZHA":{"validats":11,"revisio":6,"rebutjats":0,"label":"Nezha"},"MAKEY":{"validats":1,"revisio":6,"rebutjats":4,"label":"Makey Makey"},"MBOT":{"validats":5,"revisio":1,"rebutjats":0,"label":"mBot"},"MICROBIT":{"validats":4,"revisio":1,"rebutjats":0,"label":"micro:bit"},"VINCIBOT":{"validats":0,"revisio":7,"rebutjats":0,"label":"VinciBot"},"CIRCUITS":{"validats":0,"revisio":9,"rebutjats":0,"label":"Circuits Elèctrics"},"MAKECODE":{"validats":17,"revisio":0,"rebutjats":2,"label":"MakeCode Arcade"},"MINECRAFT":{"validats":19,"revisio":3,"rebutjats":0,"label":"Minecraft Education"},"UNITY":{"validats":5,"revisio":0,"rebutjats":0,"label":"Unity"},"DELIGHTEX":{"validats":19,"revisio":0,"rebutjats":0,"label":"Delightex (RA)"},"B2E":{"validats":0,"revisio":37,"rebutjats":0,"label":"B2E"},"DUPLO":{"validats":0,"revisio":37,"rebutjats":0,"label":"LEGO Duplo"}};
+const SUBJECT_ORDER = ['MM','WD1','WD2','EV3','NEZHA','MAKEY','MBOT','MICROBIT','VINCIBOT','CIRCUITS','MAKECODE','MINECRAFT','UNITY','DELIGHTEX','B2E','DUPLO'];
+function subjTotal(k){ const s = PER_SUBJECT[k]; return s.validats + s.revisio + s.rebutjats; } // el total és sempre la suma de les 3 categories
+
+const CAT_GROUPS = [
+  ['Robòtica', ['WD1','WD2','MM','NEZHA','EV3','CIRCUITS','MAKEY','VINCIBOT','MBOT','MICROBIT'], '#3E5A6C'],
+  ['Infantil', ['B2E','DUPLO'], '#5D7A8C'],
+  ['Coding', ['MINECRAFT','MAKECODE','UNITY'], '#8FA6B2'],
+  ['Realitat Virtual', ['DELIGHTEX'], '#C3D0D3'],
+];
+const catWrap = document.getElementById('catBars');
+const catTotals = CAT_GROUPS.map(([name,keys,color])=>[name, keys.reduce((s,k)=>s+subjTotal(k),0), color]);
+const maxCat = Math.max(...catTotals.map(c=>c[1]));
+catTotals.forEach(([name,val,color])=>{
+  const item = document.createElement('div');
+  item.className = 'g-cat-item';
+  item.innerHTML = `
+    <div class="top"><span class="name">${name}</span><span class="val">${val}</span></div>
+    <div class="bar-bg"><div class="bar-fill" style="width:${(val/maxCat*100)}%; background:${color};"></div></div>`;
+  catWrap.appendChild(item);
+});
+document.getElementById('grandTotal').textContent = catTotals.reduce((s,c)=>s+c[1],0);
+
+/* ---------- Accordions: validats / revisio / rebutjats per assignatura ---------- */
+const ACC_TARGETS = {
+  validats: {elId:'accValidats', numId:'numValidats', color:'#3E5A6C'},
+  revisio: {elId:'accRevisio', numId:'numRevisio', color:'#E2A930'},
+  rebutjats: {elId:'accRebutjats', numId:'numRebutjats', color:'#B5604A'},
+};
+Object.keys(ACC_TARGETS).forEach(statusKey=>{
+  const {elId, numId, color} = ACC_TARGETS[statusKey];
+  const el = document.getElementById(elId);
+  const grandTotal = SUBJECT_ORDER.reduce((s,k)=>s+PER_SUBJECT[k][statusKey],0);
+  document.getElementById(numId).textContent = grandTotal;
+  const rows = SUBJECT_ORDER.map(k=>[PER_SUBJECT[k].label, PER_SUBJECT[k][statusKey], subjTotal(k)]).filter(([,v])=>v>0);
+  if(!rows.length){
+    el.innerHTML = '<div class="acc-empty">Cap projecte en aquesta categoria, segons l\'anàlisi actual.</div>';
+    return;
+  }
+  el.innerHTML = rows.map(([name,val,total])=>{
+    const pct = Math.round((val/total)*100);
+    return `
+    <div class="acc-row">
+      <div class="top"><span class="name">${name}</span><span class="val">${val}/${total} · ${pct}%</span></div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${pct}%; background:${color};"></div></div>
+    </div>`;
+  }).join('');
+});
+
+document.querySelectorAll('.status-acc .acc-header').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const card = btn.closest('.status-acc');
+    const wasOpen = card.classList.contains('open');
+    document.querySelectorAll('.status-acc').forEach(c=>c.classList.remove('open'));
+    if(!wasOpen) card.classList.add('open');
+  });
+});
+/* ---------- Slide 2: widget del mapa Màquines Motoritzades (autònom) ---------- */
+(function(){
+  const MM = {"initial":"87679a3a-60aa-46c8-aa37-da629f57fd0d","nodes":[{"id":"87679a3a-60aa-46c8-aa37-da629f57fd0d","name":"Sweeper","slot":"2","slot_value":2.0,"hours":3.0,"desc":"Un cap giratori mogut per engranatges converteix un simple cotxe en un petit escombrador. Mentre el vehicle avança, el cap gira i \"neteja\" una superfície simulada, i l'alumnat descobreix com un sol motor pot moure diverses peces alhora. Prova diferents combinacions d'engranatges per fer que el sistema sigui més eficaç i compara dues maneres de transmetre moviment, reflexionant sobre quina és més segura. Una manera molt pràctica d'entendre les màquines que ens ajuden a casa.","skills":[{"n":"Aprenentatge per Prova i Error","r":13},{"n":"Comprensió de mecanismes","r":13},{"n":"Transmissió de moviment","r":13},{"n":"Prototipatge Ràpid","r":13},{"n":"Optimització de recursos","r":13},{"n":"Escalat i proporció","r":13},{"n":"Relació Causa-Efecte","r":3},{"n":"Física del fregament","r":3},{"n":"Formulació d'Hipòtesis","r":3},{"n":"Recollida i Representació de Dades","r":3},{"n":"Mecànica simple","r":3},{"n":"Seguretat en el Disseny","r":3},{"n":"Disseny estètic","r":3},{"n":"Reconeixement de patrons","r":3},{"n":"Estimació de distàncies i temps","r":3},{"n":"Seqüenciació","r":3},{"n":"Visió espacial","r":3},{"n":"Col·laboració","r":3},{"n":"Repartiment de tasques","r":3},{"n":"Interacció oral funcional","r":3},{"n":"Vocabulari tècnic específic","r":3},{"n":"Resiliència","r":3},{"n":"Pensament crític","r":3},{"n":"Atenció als detalls","r":3},{"n":"Flexibilitat Mental","r":3},{"n":"Presa de decisions","r":3},{"n":"Planificació estratègica","r":3}],"thematic":false},{"id":"c6630b59-a8f2-4e06-b1cb-aedf9cf17f2c","name":"Fishin Rod","slot":"2-3","slot_value":2.5,"hours":4.0,"desc":"Amb un molinet i un sistema de politges, una simple canya de fusta es converteix en una màquina capaç d'hissar un \"peix\" ben pesat sense gaire esforç. L'alumnat compara tres muntatges diferents fins descobrir que, amb una politja ben col·locada, es pot aixecar més pes movent menys força. L'activitat acaba amb un joc de pesca amb puntuació que converteix tot el que s'ha après en un repte ben divertit. Una manera molt visual d'entendre l'estalvi d'esforç.","skills":[{"n":"Relació Causa-Efecte","r":24},{"n":"Formulació d'Hipòtesis","r":24},{"n":"Aprenentatge per Prova i Error","r":24},{"n":"Mecànica simple","r":24},{"n":"Comprensió de mecanismes","r":24},{"n":"Optimització de recursos","r":24},{"n":"Escalat i proporció","r":24},{"n":"Física de la gravetat","r":14},{"n":"Prototipatge Ràpid","r":14},{"n":"Motricitat fina","r":14},{"n":"Disseny de Personatges","r":14},{"n":"Estimació de distàncies i temps","r":14},{"n":"Probabilitat i Atzar","r":14},{"n":"Visió espacial","r":14},{"n":"Resiliència","r":14},{"n":"Pensament crític","r":14},{"n":"Presa de decisions","r":14},{"n":"Planificació estratègica","r":14},{"n":"Seqüenciació","r":4},{"n":"Col·laboració","r":4},{"n":"Repartiment de tasques","r":4},{"n":"Interacció oral funcional","r":4},{"n":"Vocabulari tècnic específic","r":4},{"n":"Flexibilitat Mental","r":4}],"thematic":false},{"id":"82584a32-94b6-4108-8010-6e50581fd93f","name":"Hammer","slot":"3","slot_value":3.0,"hours":3.0,"desc":"Una peça giratòria anomenada lleva és el secret d'aquesta petita màquina de picar automàtica, que transforma el gir d'una maneta en el moviment de pujar i baixar d'un martell. A partir d'aquest model, l'alumnat mesura i compara com quatre tipus d'engranatges diferents afecten la força i la velocitat del cop, convertint la maquineta en un petit instrument científic. És un projecte molt visual sobre com un moviment circular es pot transformar en un moviment de vaivé.","skills":[{"n":"Recollida i Representació de Dades","r":35},{"n":"Comprensió de mecanismes","r":35},{"n":"Sincronització mecànica","r":35},{"n":"Formulació d'Hipòtesis","r":25},{"n":"Relació Causa-Efecte","r":25},{"n":"Seguretat en el Disseny","r":25},{"n":"Angles i girs","r":25},{"n":"Reconeixement de patrons","r":25},{"n":"Mecànica simple","r":15},{"n":"Seqüenciació","r":15},{"n":"Visió espacial","r":15},{"n":"Pensament crític","r":15},{"n":"Atenció als detalls","r":15},{"n":"Planificació estratègica","r":15},{"n":"Disseny estètic","r":15},{"n":"Col·laboració","r":5},{"n":"Repartiment de tasques","r":5},{"n":"Interacció oral funcional","r":5},{"n":"Vocabulari tècnic específic","r":5}],"thematic":false},{"id":"bd9af211-0f57-45f2-b55b-e1e5a4cf34b4","name":"Land Yacht","slot":"2","slot_value":2.0,"hours":3.0,"desc":"Sense motor elèctric i amb només una vela pròpia, un petit vehicle es mou gràcies a la força del vent. L'activitat és una bona excusa per parlar de les energies renovables i de com podem aprofitar-les. L'alumnat prova el seu vaixell de terra en diferents condicions, ajusta la vela i observa com canvia el moviment segons la força de l'aire. Una manera senzilla i divertida d'introduir el concepte d'energia eòlica.","skills":[{"n":"Formulació d'Hipòtesis","r":23},{"n":"Aprenentatge per Prova i Error","r":23},{"n":"Física del fregament","r":23},{"n":"Relació Causa-Efecte","r":23},{"n":"Comprensió de mecanismes","r":23},{"n":"Estimació de distàncies i temps","r":23},{"n":"Mecànica simple","r":13},{"n":"Motricitat fina","r":13},{"n":"Estabilitat estructural","r":13},{"n":"Disseny estètic","r":13},{"n":"Escalat i proporció","r":13},{"n":"Visió espacial","r":13},{"n":"Resiliència","r":13},{"n":"Pensament crític","r":13},{"n":"Planificació estratègica","r":13},{"n":"Seqüenciació","r":3},{"n":"Col·laboració","r":3},{"n":"Repartiment de tasques","r":3},{"n":"Interacció oral funcional","r":3},{"n":"Vocabulari tècnic específic","r":3}],"thematic":false},{"id":"710f0d39-ac4b-47a9-af74-86c9b8db78ac","name":"Power Car","slot":"2-3","slot_value":2.5,"hours":3.0,"desc":"Com un petit equip d'enginyers, l'alumnat construeix un cotxe motoritzat per investigar la relació entre velocitat, força i fricció. Primer cronometra quant triga a recórrer una distància fixa; després canvia la configuració dels engranatges per veure quin muntatge puja millor una rampa. Finalment, prova la força de tracció fent que el cotxe arrossegui un pes, ajustant contrapesos per millorar l'agafament de les rodes. Un projecte molt complet per entendre com funcionen els vehicles.","skills":[{"n":"Formulació d'Hipòtesis","r":24},{"n":"Aprenentatge per Prova i Error","r":24},{"n":"Comprensió de mecanismes","r":24},{"n":"Estimació de distàncies i temps","r":24},{"n":"Escalat i proporció","r":24},{"n":"Física de la gravetat","r":14},{"n":"Física del fregament","r":14},{"n":"Relació Causa-Efecte","r":14},{"n":"Manteniment Tecnològic","r":14},{"n":"Depuració","r":14},{"n":"Mecànica simple","r":14},{"n":"Motricitat fina","r":14},{"n":"Estabilitat estructural","r":14},{"n":"Prototipatge Ràpid","r":14},{"n":"Disseny estètic","r":14},{"n":"Angles i girs","r":14},{"n":"Visió espacial","r":14},{"n":"Resiliència","r":14},{"n":"Pensament crític","r":14},{"n":"Planificació estratègica","r":14},{"n":"Maquinari i connectivitat","r":4},{"n":"Seqüenciació","r":4},{"n":"Col·laboració","r":4},{"n":"Repartiment de tasques","r":4},{"n":"Interacció oral funcional","r":4},{"n":"Vocabulari tècnic específic","r":4},{"n":"Atenció als detalls","r":4},{"n":"Flexibilitat Mental","r":4}],"thematic":false},{"id":"7849b327-a550-4e9f-8582-cabb140e0e58","name":"The Walker","slot":"4","slot_value":4.0,"hours":5.0,"desc":"Amb potes llargues que imiten el moviment d'un insecte, aquest robot està pensat per transportar petites càrregues sense rodes. L'alumnat prova tres tipus diferents de potes i mecanismes de transmissió per descobrir quina configuració és més ràpida en terra pla i quina és més estable en una rampa. L'activitat combina una construcció mecànica exigent amb un mètode d'investigació real: provar, mesurar i comparar resultats. Un dels projectes més avançats del bloc.","skills":[{"n":"Comprensió de mecanismes","r":47},{"n":"Formulació d'Hipòtesis","r":37},{"n":"Aprenentatge per Prova i Error","r":37},{"n":"Mecànica simple","r":37},{"n":"Estabilitat estructural","r":37},{"n":"Física de la gravetat","r":27},{"n":"Relació Causa-Efecte","r":27},{"n":"Depuració","r":27},{"n":"Motricitat fina","r":27},{"n":"Prototipatge Ràpid","r":27},{"n":"Estimació de distàncies i temps","r":27},{"n":"Angles i girs","r":27},{"n":"Visió espacial","r":27},{"n":"Manteniment Tecnològic","r":17},{"n":"Seqüenciació","r":17},{"n":"Col·laboració","r":17},{"n":"Resiliència","r":17},{"n":"Atenció als detalls","r":17},{"n":"Pensament crític","r":17},{"n":"Flexibilitat Mental","r":17},{"n":"Planificació estratègica","r":17},{"n":"Disseny estètic","r":17},{"n":"Maquinari i connectivitat","r":7},{"n":"Repartiment de tasques","r":7},{"n":"Interacció oral funcional","r":7},{"n":"Vocabulari tècnic específic","r":7},{"n":"Gestió del temps","r":7}],"thematic":false},{"id":"efd14dd7-0fc2-4d0f-8057-ddf09f138b0e","name":"Moving materials","slot":"3-4","slot_value":3.5,"hours":5.0,"desc":"Aixecar i transportar objectes sense que es bolquin: aquest és el repte d'un petit carretó elevador motoritzat que l'alumnat dissenya i construeix. Durant l'activitat experimenta com fer-lo \"més fort\" i més estable perquè la càrrega no caigui. El repte final és un joc logístic on cal recollir el màxim d'objectes possible, posant a prova la destresa conduint i el sentit de la seguretat en el disseny. Una bona manera d'entendre la maquinària de càrrega que veiem en magatzems i obres.","skills":[{"n":"Física de la gravetat","r":36},{"n":"Estabilitat estructural","r":36},{"n":"Formulació d'Hipòtesis","r":26},{"n":"Aprenentatge per Prova i Error","r":26},{"n":"Mecànica simple","r":26},{"n":"Comprensió de mecanismes","r":26},{"n":"Prototipatge Ràpid","r":26},{"n":"Estimació de distàncies i temps","r":26},{"n":"Visió espacial","r":26},{"n":"Escalat i proporció","r":26},{"n":"Relació Causa-Efecte","r":16},{"n":"Manteniment Tecnològic","r":16},{"n":"Depuració","r":16},{"n":"Motricitat fina","r":16},{"n":"Ergonomia del disseny","r":16},{"n":"Disseny estètic","r":16},{"n":"Seqüenciació","r":16},{"n":"Col·laboració","r":16},{"n":"Resiliència","r":16},{"n":"Pensament crític","r":16},{"n":"Flexibilitat Mental","r":16},{"n":"Planificació estratègica","r":16},{"n":"Maquinari i connectivitat","r":6},{"n":"Repartiment de tasques","r":6},{"n":"Interacció oral funcional","r":6},{"n":"Vocabulari tècnic específic","r":6},{"n":"Atenció als detalls","r":6},{"n":"Gestió del temps","r":6}],"thematic":false},{"id":"f601fad2-56ac-4f1b-9c28-0351dc1f7913","name":"Speed","slot":"3","slot_value":3.0,"hours":3.0,"desc":"Què fa que un vehicle vagi més ràpid o més lent? Per respondre-ho, l'alumnat construeix una moto motoritzada i compara el temps que triga amb rodes petites i amb rodes grans, fent fins i tot una predicció matemàtica de quant trigaria a fer el doble de recorregut. També canvia la configuració de politges i gomes per veure com afecta la velocitat, i comprova com es comporta el motor en pujada. Un petit laboratori de física del moviment fet amb peces de construcció.","skills":[{"n":"Aprenentatge per Prova i Error","r":25},{"n":"Física del fregament","r":25},{"n":"Relació Causa-Efecte","r":25},{"n":"Depuració","r":25},{"n":"Comprensió de mecanismes","r":25},{"n":"Estabilitat estructural","r":25},{"n":"Prototipatge Ràpid","r":25},{"n":"Estimació de distàncies i temps","r":25},{"n":"Escalat i proporció","r":25},{"n":"Formulació d'Hipòtesis","r":15},{"n":"Manteniment Tecnològic","r":15},{"n":"Mecànica simple","r":15},{"n":"Motricitat fina","r":15},{"n":"Disseny estètic","r":15},{"n":"Visió espacial","r":15},{"n":"Resiliència","r":15},{"n":"Atenció als detalls","r":15},{"n":"Flexibilitat Mental","r":15},{"n":"Planificació estratègica","r":15},{"n":"Maquinari i connectivitat","r":5},{"n":"Seqüenciació","r":5},{"n":"Col·laboració","r":5},{"n":"Repartiment de tasques","r":5},{"n":"Interacció oral funcional","r":5},{"n":"Vocabulari tècnic específic","r":5},{"n":"Pensament crític","r":5}],"thematic":false},{"id":"a8632952-8c5c-4448-98c8-ccf0585d8751","name":"The Crane","slot":"4","slot_value":4.0,"hours":5.0,"desc":"Sense cap instrucció pas a pas, només mirant una imatge de referència: així és com l'alumnat s'enfronta al repte de construir una grua motoritzada. La grua utilitza politges i un sistema de politja doble per aixecar pesos amb menys esforç, i l'alumnat aprèn com es transmet la força cap amunt i per què les grues reals fan servir aquest tipus de mecanismes. Una activitat excel·lent per treballar l'observació, la deducció i la persistència davant d'un repte obert.","skills":[{"n":"Estabilitat estructural","r":47},{"n":"Prototipatge Ràpid","r":47},{"n":"Visió espacial","r":47},{"n":"Física de la gravetat","r":37},{"n":"Depuració","r":37},{"n":"Mecànica simple","r":37},{"n":"Comprensió de mecanismes","r":37},{"n":"Motricitat fina","r":37},{"n":"Composició Espacial","r":37},{"n":"Escalat i proporció","r":37},{"n":"Descomposició","r":37},{"n":"Formulació d'Hipòtesis","r":27},{"n":"Aprenentatge per Prova i Error","r":27},{"n":"Relació Causa-Efecte","r":27},{"n":"Manteniment Tecnològic","r":27},{"n":"Angles i girs","r":27},{"n":"Disseny estètic","r":17},{"n":"Col·laboració","r":17},{"n":"Resiliència","r":17},{"n":"Atenció als detalls","r":17},{"n":"Pensament crític","r":17},{"n":"Flexibilitat Mental","r":17},{"n":"Planificació estratègica","r":17},{"n":"Descripció de processos","r":17},{"n":"Maquinari i connectivitat","r":7},{"n":"Repartiment de tasques","r":7},{"n":"Interacció oral funcional","r":7},{"n":"Vocabulari tècnic específic","r":7},{"n":"Gestió del temps","r":7}],"thematic":false},{"id":"b200eb29-1d5a-4466-bb98-02c7132d0117","name":"Cable car","slot":"4-5","slot_value":4.5,"hours":5.0,"desc":"Un cable ben tensat, horitzontal o inclinat, és tot el que necessita aquest petit telefèric per desplaçar-se. El repte principal és aconseguir que el gir del motor es transformi en desplaçament gràcies a la fricció entre una politja i el cable, mantenint la cabina ben equilibrada perquè no perdi el contacte amb el fil. L'alumnat combina precisió mecànica i sentit de l'equilibri en un projecte molt semblant als telefèrics reals de muntanya.","skills":[{"n":"Aprenentatge per Prova i Error","r":49},{"n":"Física de la gravetat","r":49},{"n":"Física del fregament","r":49},{"n":"Estabilitat estructural","r":49},{"n":"Prototipatge Ràpid","r":49},{"n":"Visió espacial","r":49},{"n":"Formulació d'Hipòtesis","r":39},{"n":"Depuració","r":39},{"n":"Mecànica simple","r":39},{"n":"Comprensió de mecanismes","r":39},{"n":"Motricitat fina","r":39},{"n":"Composició Espacial","r":39},{"n":"Escalat i proporció","r":39},{"n":"Descomposició","r":39},{"n":"Relació Causa-Efecte","r":29},{"n":"Curiositat Investigadora","r":29},{"n":"Manteniment Tecnològic","r":29},{"n":"Disseny estètic","r":19},{"n":"Col·laboració","r":19},{"n":"Vocabulari tècnic específic","r":19},{"n":"Resiliència","r":19},{"n":"Atenció als detalls","r":19},{"n":"Pensament crític","r":19},{"n":"Flexibilitat Mental","r":19},{"n":"Planificació estratègica","r":19},{"n":"Descripció de processos","r":19},{"n":"Maquinari i connectivitat","r":9},{"n":"Repartiment de tasques","r":9},{"n":"Interacció oral funcional","r":9},{"n":"Gestió del temps","r":9}],"thematic":false},{"id":"af0cfebf-00f9-488d-b90b-a313d4421ecf","name":"The catapult","slot":"4-5","slot_value":4.5,"hours":4.0,"desc":"Sense motor i sense guia de muntatge, només amb gomes elàstiques: així és el repte de construir una catapulta capaç de llançar petits projectils amb la màxima distància i precisió possibles. L'alumnat ha d'observar, provar i corregir constantment el disseny fins aconseguir-ho. L'activitat acaba amb una competició de punteria i abast que també posa a prova la resistència de la construcció. Un projecte molt motivador que combina física, enginyeria i competició amistosa.","skills":[{"n":"Aprenentatge per Prova i Error","r":49},{"n":"Gestió de Variables","r":49},{"n":"Mecànica simple","r":49},{"n":"Estabilitat estructural","r":49},{"n":"Prototipatge Ràpid","r":49},{"n":"Visió espacial","r":49},{"n":"Angles i girs","r":49},{"n":"Formulació d'Hipòtesis","r":39},{"n":"Relació Causa-Efecte","r":39},{"n":"Comprensió de mecanismes","r":39},{"n":"Curiositat Investigadora","r":29},{"n":"Manteniment Tecnològic","r":29},{"n":"Motricitat fina","r":29},{"n":"Probabilitat i Atzar","r":29},{"n":"Disseny estètic","r":19},{"n":"Vocabulari tècnic específic","r":19},{"n":"Resiliència","r":19},{"n":"Pensament crític","r":19},{"n":"Flexibilitat Mental","r":19},{"n":"Planificació estratègica","r":19},{"n":"Maquinari i connectivitat","r":9},{"n":"Col·laboració","r":9},{"n":"Repartiment de tasques","r":9},{"n":"Interacció oral funcional","r":9}],"thematic":false},{"id":"c88fd627-4029-4b2f-93dd-321c0046004d","name":"Goalkeeper","slot":"3-4","slot_value":3.5,"hours":4.0,"desc":"Una goma elàstica connecta el motor a un engranatge i, de sobte, un porter comença a moure's d'una banda a l'altra de la porteria. L'alumnat experimenta canviant mides i posicions dels engranatges per fer que el moviment passi de lent a molt ràpid, entenent així com es pot augmentar o reduir la velocitat d'un mecanisme. Acaba provant el seu porter en un petit partit de futbolí, amb tota la família animant des de la banda.","skills":[{"n":"Comprensió de mecanismes","r":46},{"n":"Aprenentatge per Prova i Error","r":36},{"n":"Relació Causa-Efecte","r":36},{"n":"Mecànica simple","r":36},{"n":"Prototipatge Ràpid","r":36},{"n":"Angles i girs","r":36},{"n":"Probabilitat i Atzar","r":36},{"n":"Formulació d'Hipòtesis","r":26},{"n":"Curiositat Investigadora","r":26},{"n":"Manteniment Tecnològic","r":26},{"n":"Gestió de Variables","r":26},{"n":"Estabilitat estructural","r":26},{"n":"Visió espacial","r":26},{"n":"Disseny estètic","r":16},{"n":"Vocabulari tècnic específic","r":16},{"n":"Resiliència","r":16},{"n":"Pensament crític","r":16},{"n":"Flexibilitat Mental","r":16},{"n":"Planificació estratègica","r":16},{"n":"Maquinari i connectivitat","r":6},{"n":"Col·laboració","r":6},{"n":"Repartiment de tasques","r":6},{"n":"Interacció oral funcional","r":6}],"thematic":false},{"id":"5d54d629-eb32-4f76-84af-0062fbd1eb63","name":"Mini Golf","slot":"3-4","slot_value":3.5,"hours":4.0,"desc":"Un braç que oscil·la com un pal de golf de veritat: aquest és el mecanisme motoritzat que l'alumnat munta seguint una seqüència guiada de deu passos. Ha de sincronitzar el gir del motor perquè el cop tingui la força i l'angle necessaris per encertar el forat. És una activitat molt visual i divertida que combina construcció, precisió i moltes ganes de tornar-ho a intentar fins que surti bé.","skills":[{"n":"Aprenentatge per Prova i Error","r":36},{"n":"Disseny estètic","r":36},{"n":"Relació Causa-Efecte","r":26},{"n":"Curiositat Investigadora","r":26},{"n":"Física (moviment i energia)","r":26},{"n":"Gestió de Variables","r":26},{"n":"Mecànica simple","r":26},{"n":"Motricitat fina","r":26},{"n":"Estabilitat estructural","r":26},{"n":"Composició Espacial","r":26},{"n":"Angles i girs","r":26},{"n":"Probabilitat i Atzar","r":26},{"n":"Seqüenciació","r":16},{"n":"Vocabulari tècnic específic","r":16},{"n":"Resiliència","r":16},{"n":"Planificació estratègica","r":16},{"n":"Pensament crític","r":16},{"n":"Maquinari i connectivitat","r":6},{"n":"Col·laboració","r":6},{"n":"Repartiment de tasques","r":6},{"n":"Interacció oral funcional","r":6}],"thematic":false},{"id":"647f8a94-b06c-413f-add8-7ec5c030c65d","name":"Simple Car","slot":"2-3","slot_value":2.5,"hours":3.0,"desc":"Després de conèixer la història del primer cotxe amb motor de gasolina, l'alumnat munta un vehicle bàsic amb xassís i rodes. Però el veritable valor de l'activitat arriba quan se l'anima a \"provar coses diferents\": canviar les rodes, modificar els eixos i utilitzar gomes elàstiques per sincronitzar la tracció de les quatre rodes. Un projecte senzill que amaga un gran esperit inventiu i molta experimentació lliure.","skills":[{"n":"Aprenentatge per Prova i Error","r":34},{"n":"Estimació de distàncies i temps","r":34},{"n":"Formulació d'Hipòtesis","r":24},{"n":"Motricitat fina","r":24},{"n":"Prototipatge Ràpid","r":24},{"n":"Disseny estètic","r":24},{"n":"Visió espacial","r":24},{"n":"Maquinari i connectivitat","r":14},{"n":"Gestió de Variables","r":14},{"n":"Mecànica simple","r":14},{"n":"Estabilitat estructural","r":14},{"n":"Resiliència","r":14},{"n":"Pensament crític","r":14},{"n":"Flexibilitat Mental","r":14},{"n":"Col·laboració","r":4},{"n":"Repartiment de tasques","r":4},{"n":"Interacció oral funcional","r":4},{"n":"Vocabulari tècnic específic","r":4},{"n":"Planificació estratègica","r":4}],"thematic":false},{"id":"ee04c2a5-5512-47df-ba37-fc0ff65b2f06","name":"Motor Car","slot":"3-4","slot_value":3.5,"hours":3.0,"desc":"\"Jack\" és un transportista fictici que té massa feina i necessita ajuda per ser més eficient: aquest és el punt de partida per construir un vehicle de repartiment. L'alumnat munta primer un model bàsic amb motor i després entra en una fase d'optimització on prova diferents configuracions d'engranatges per recórrer una distància en el menor temps possible, recollint dades de cada prova. Un projecte que introdueix, de manera senzilla, el mètode científic aplicat a l'enginyeria.","skills":[{"n":"Formulació d'Hipòtesis","r":36},{"n":"Aprenentatge per Prova i Error","r":36},{"n":"Física (moviment i energia)","r":36},{"n":"Recollida i Representació de Dades","r":36},{"n":"Gestió de Variables","r":36},{"n":"Mecànica simple","r":36},{"n":"Comprensió de mecanismes","r":36},{"n":"Estimació de distàncies i temps","r":36},{"n":"Maquinari i connectivitat","r":26},{"n":"Estabilitat estructural","r":26},{"n":"Prototipatge Ràpid","r":26},{"n":"Disseny estètic","r":26},{"n":"Visió espacial","r":26},{"n":"Resiliència","r":16},{"n":"Pensament crític","r":16},{"n":"Atenció als detalls","r":16},{"n":"Flexibilitat Mental","r":16},{"n":"Planificació estratègica","r":16},{"n":"Col·laboració","r":6},{"n":"Repartiment de tasques","r":6},{"n":"Interacció oral funcional","r":6},{"n":"Vocabulari tècnic específic","r":6}],"thematic":false},{"id":"215e76a3-abef-447d-9e22-75a404c87179","name":"Helicopter Car","slot":"3-4","slot_value":3.5,"hours":3.0,"desc":"Ales fixes o ales giratòries? Aquest vehicle serveix per comparar com vola un avió i com ho fa un helicòpter, fent girar una hèlix a partir del moviment de les seves rodes o d'un petit motor. El repte mecànic més important és transmetre el moviment girant-lo 90 graus, de l'eix horitzontal de les rodes a l'eix vertical de l'hèlix, i optimitzar-ne la velocitat amb els engranatges adequats. Un dels projectes més tècnics del bloc, ideal per a qui ja domina conceptes previs de mecànica.","skills":[{"n":"Relació Causa-Efecte","r":36},{"n":"Aprenentatge per Prova i Error","r":36},{"n":"Gestió de Variables","r":36},{"n":"Comprensió de mecanismes","r":36},{"n":"Prototipatge Ràpid","r":36},{"n":"Visió espacial","r":36},{"n":"Escalat i proporció","r":36},{"n":"Física (moviment i energia)","r":26},{"n":"Maquinari i connectivitat","r":26},{"n":"Mecànica simple","r":26},{"n":"Estabilitat estructural","r":26},{"n":"Sincronització mecànica","r":26},{"n":"Disseny estètic","r":26},{"n":"Resiliència","r":16},{"n":"Flexibilitat Mental","r":16},{"n":"Planificació estratègica","r":16},{"n":"Pensament crític","r":16},{"n":"Col·laboració","r":6},{"n":"Repartiment de tasques","r":6},{"n":"Interacció oral funcional","r":6},{"n":"Vocabulari tècnic específic","r":6}],"thematic":false},{"id":"d8ce0b41-a2bf-4809-9bae-61837b924896","name":"The Float","slot":"3","slot_value":3.0,"hours":3.0,"desc":"Com més lenta, millor: aquesta és la particularitat d'una carrossa de desfilada pensada perquè el públic pugui apreciar-ne tots els detalls. Primer, seguint instruccions, l'alumnat construeix un sistema d'engranatges que redueix la velocitat del motor. Després té llibertat total per dissenyar i decorar l'estructura superior seguint una temàtica com Carnaval o Nadal. Un projecte que combina mecànica guiada amb una bona dosi de creativitat artística.","skills":[{"n":"Mecànica simple","r":35},{"n":"Disseny estètic","r":35},{"n":"Relació Causa-Efecte","r":25},{"n":"Curiositat Investigadora","r":25},{"n":"Comprensió de mecanismes","r":25},{"n":"Estabilitat estructural","r":25},{"n":"Prototipatge Ràpid","r":25},{"n":"Storytelling","r":25},{"n":"Escenografia i Il·luminació","r":25},{"n":"Visió espacial","r":25},{"n":"Escalat i proporció","r":25},{"n":"Aprenentatge per Prova i Error","r":15},{"n":"Manteniment Tecnològic","r":15},{"n":"Seguretat en el Disseny","r":15},{"n":"Vocabulari tècnic específic","r":15},{"n":"Flexibilitat Mental","r":15},{"n":"Planificació estratègica","r":15},{"n":"Maquinari i connectivitat","r":5},{"n":"Col·laboració","r":5},{"n":"Repartiment de tasques","r":5},{"n":"Interacció oral funcional","r":5},{"n":"Resiliència","r":5}],"thematic":true}],"edges":[{"from":"82584a32-94b6-4108-8010-6e50581fd93f","to":"7849b327-a550-4e9f-8582-cabb140e0e58","pct":100,"skip":true},{"from":"c88fd627-4029-4b2f-93dd-321c0046004d","to":"af0cfebf-00f9-488d-b90b-a313d4421ecf","pct":100,"skip":true},{"from":"5d54d629-eb32-4f76-84af-0062fbd1eb63","to":"af0cfebf-00f9-488d-b90b-a313d4421ecf","pct":100,"skip":true},{"from":"82584a32-94b6-4108-8010-6e50581fd93f","to":"f601fad2-56ac-4f1b-9c28-0351dc1f7913","pct":60,"skip":false},{"from":"82584a32-94b6-4108-8010-6e50581fd93f","to":"5d54d629-eb32-4f76-84af-0062fbd1eb63","pct":20,"skip":false},{"from":"82584a32-94b6-4108-8010-6e50581fd93f","to":"215e76a3-abef-447d-9e22-75a404c87179","pct":20,"skip":false},{"from":"7849b327-a550-4e9f-8582-cabb140e0e58","to":"a8632952-8c5c-4448-98c8-ccf0585d8751","pct":60,"skip":false},{"from":"7849b327-a550-4e9f-8582-cabb140e0e58","to":"af0cfebf-00f9-488d-b90b-a313d4421ecf","pct":20,"skip":false},{"from":"7849b327-a550-4e9f-8582-cabb140e0e58","to":"b200eb29-1d5a-4466-bb98-02c7132d0117","pct":20,"skip":false},{"from":"efd14dd7-0fc2-4d0f-8057-ddf09f138b0e","to":"5d54d629-eb32-4f76-84af-0062fbd1eb63","pct":26,"skip":false},{"from":"efd14dd7-0fc2-4d0f-8057-ddf09f138b0e","to":"215e76a3-abef-447d-9e22-75a404c87179","pct":26,"skip":false},{"from":"efd14dd7-0fc2-4d0f-8057-ddf09f138b0e","to":"ee04c2a5-5512-47df-ba37-fc0ff65b2f06","pct":28,"skip":false},{"from":"efd14dd7-0fc2-4d0f-8057-ddf09f138b0e","to":"7849b327-a550-4e9f-8582-cabb140e0e58","pct":20,"skip":false},{"from":"f601fad2-56ac-4f1b-9c28-0351dc1f7913","to":"82584a32-94b6-4108-8010-6e50581fd93f","pct":60,"skip":false},{"from":"f601fad2-56ac-4f1b-9c28-0351dc1f7913","to":"5d54d629-eb32-4f76-84af-0062fbd1eb63","pct":20,"skip":false},{"from":"f601fad2-56ac-4f1b-9c28-0351dc1f7913","to":"215e76a3-abef-447d-9e22-75a404c87179","pct":20,"skip":false},{"from":"a8632952-8c5c-4448-98c8-ccf0585d8751","to":"7849b327-a550-4e9f-8582-cabb140e0e58","pct":60,"skip":false},{"from":"a8632952-8c5c-4448-98c8-ccf0585d8751","to":"af0cfebf-00f9-488d-b90b-a313d4421ecf","pct":20,"skip":false},{"from":"a8632952-8c5c-4448-98c8-ccf0585d8751","to":"b200eb29-1d5a-4466-bb98-02c7132d0117","pct":20,"skip":false},{"from":"b200eb29-1d5a-4466-bb98-02c7132d0117","to":"af0cfebf-00f9-488d-b90b-a313d4421ecf","pct":100,"skip":false},{"from":"af0cfebf-00f9-488d-b90b-a313d4421ecf","to":"b200eb29-1d5a-4466-bb98-02c7132d0117","pct":100,"skip":false},{"from":"c88fd627-4029-4b2f-93dd-321c0046004d","to":"5d54d629-eb32-4f76-84af-0062fbd1eb63","pct":26,"skip":false},{"from":"c88fd627-4029-4b2f-93dd-321c0046004d","to":"215e76a3-abef-447d-9e22-75a404c87179","pct":26,"skip":false},{"from":"c88fd627-4029-4b2f-93dd-321c0046004d","to":"efd14dd7-0fc2-4d0f-8057-ddf09f138b0e","pct":28,"skip":false},{"from":"c88fd627-4029-4b2f-93dd-321c0046004d","to":"7849b327-a550-4e9f-8582-cabb140e0e58","pct":20,"skip":false},{"from":"5d54d629-eb32-4f76-84af-0062fbd1eb63","to":"215e76a3-abef-447d-9e22-75a404c87179","pct":26,"skip":false},{"from":"5d54d629-eb32-4f76-84af-0062fbd1eb63","to":"efd14dd7-0fc2-4d0f-8057-ddf09f138b0e","pct":26,"skip":false},{"from":"5d54d629-eb32-4f76-84af-0062fbd1eb63","to":"ee04c2a5-5512-47df-ba37-fc0ff65b2f06","pct":28,"skip":false},{"from":"5d54d629-eb32-4f76-84af-0062fbd1eb63","to":"7849b327-a550-4e9f-8582-cabb140e0e58","pct":20,"skip":false},{"from":"ee04c2a5-5512-47df-ba37-fc0ff65b2f06","to":"5d54d629-eb32-4f76-84af-0062fbd1eb63","pct":26,"skip":false},{"from":"ee04c2a5-5512-47df-ba37-fc0ff65b2f06","to":"215e76a3-abef-447d-9e22-75a404c87179","pct":26,"skip":false},{"from":"ee04c2a5-5512-47df-ba37-fc0ff65b2f06","to":"efd14dd7-0fc2-4d0f-8057-ddf09f138b0e","pct":28,"skip":false},{"from":"ee04c2a5-5512-47df-ba37-fc0ff65b2f06","to":"7849b327-a550-4e9f-8582-cabb140e0e58","pct":20,"skip":false},{"from":"215e76a3-abef-447d-9e22-75a404c87179","to":"5d54d629-eb32-4f76-84af-0062fbd1eb63","pct":26,"skip":false},{"from":"215e76a3-abef-447d-9e22-75a404c87179","to":"efd14dd7-0fc2-4d0f-8057-ddf09f138b0e","pct":26,"skip":false},{"from":"215e76a3-abef-447d-9e22-75a404c87179","to":"ee04c2a5-5512-47df-ba37-fc0ff65b2f06","pct":28,"skip":false},{"from":"215e76a3-abef-447d-9e22-75a404c87179","to":"7849b327-a550-4e9f-8582-cabb140e0e58","pct":20,"skip":false},{"from":"647f8a94-b06c-413f-add8-7ec5c030c65d","to":"ee04c2a5-5512-47df-ba37-fc0ff65b2f06","pct":100,"skip":true},{"from":"647f8a94-b06c-413f-add8-7ec5c030c65d","to":"c6630b59-a8f2-4e06-b1cb-aedf9cf17f2c","pct":40,"skip":false},{"from":"647f8a94-b06c-413f-add8-7ec5c030c65d","to":"710f0d39-ac4b-47a9-af74-86c9b8db78ac","pct":40,"skip":false},{"from":"647f8a94-b06c-413f-add8-7ec5c030c65d","to":"82584a32-94b6-4108-8010-6e50581fd93f","pct":20,"skip":false},{"from":"c6630b59-a8f2-4e06-b1cb-aedf9cf17f2c","to":"efd14dd7-0fc2-4d0f-8057-ddf09f138b0e","pct":100,"skip":true},{"from":"c6630b59-a8f2-4e06-b1cb-aedf9cf17f2c","to":"647f8a94-b06c-413f-add8-7ec5c030c65d","pct":40,"skip":false},{"from":"c6630b59-a8f2-4e06-b1cb-aedf9cf17f2c","to":"710f0d39-ac4b-47a9-af74-86c9b8db78ac","pct":40,"skip":false},{"from":"c6630b59-a8f2-4e06-b1cb-aedf9cf17f2c","to":"82584a32-94b6-4108-8010-6e50581fd93f","pct":20,"skip":false},{"from":"710f0d39-ac4b-47a9-af74-86c9b8db78ac","to":"efd14dd7-0fc2-4d0f-8057-ddf09f138b0e","pct":100,"skip":true},{"from":"710f0d39-ac4b-47a9-af74-86c9b8db78ac","to":"647f8a94-b06c-413f-add8-7ec5c030c65d","pct":40,"skip":false},{"from":"710f0d39-ac4b-47a9-af74-86c9b8db78ac","to":"c6630b59-a8f2-4e06-b1cb-aedf9cf17f2c","pct":40,"skip":false},{"from":"710f0d39-ac4b-47a9-af74-86c9b8db78ac","to":"82584a32-94b6-4108-8010-6e50581fd93f","pct":20,"skip":false},{"from":"bd9af211-0f57-45f2-b55b-e1e5a4cf34b4","to":"f601fad2-56ac-4f1b-9c28-0351dc1f7913","pct":100,"skip":true},{"from":"bd9af211-0f57-45f2-b55b-e1e5a4cf34b4","to":"87679a3a-60aa-46c8-aa37-da629f57fd0d","pct":60,"skip":false},{"from":"bd9af211-0f57-45f2-b55b-e1e5a4cf34b4","to":"647f8a94-b06c-413f-add8-7ec5c030c65d","pct":20,"skip":false},{"from":"bd9af211-0f57-45f2-b55b-e1e5a4cf34b4","to":"c6630b59-a8f2-4e06-b1cb-aedf9cf17f2c","pct":20,"skip":false},{"from":"87679a3a-60aa-46c8-aa37-da629f57fd0d","to":"f601fad2-56ac-4f1b-9c28-0351dc1f7913","pct":100,"skip":true},{"from":"87679a3a-60aa-46c8-aa37-da629f57fd0d","to":"bd9af211-0f57-45f2-b55b-e1e5a4cf34b4","pct":60,"skip":false},{"from":"87679a3a-60aa-46c8-aa37-da629f57fd0d","to":"647f8a94-b06c-413f-add8-7ec5c030c65d","pct":20,"skip":false},{"from":"87679a3a-60aa-46c8-aa37-da629f57fd0d","to":"c6630b59-a8f2-4e06-b1cb-aedf9cf17f2c","pct":20,"skip":false}]};
+  const NS = 'http://www.w3.org/2000/svg';
+  const byId = {};
+  MM.nodes.forEach(n => byId[n.id] = n);
+
+  const svg = document.getElementById('mmSvg');
+  const canvasArea = document.getElementById('mmCanvasArea');
+  const detailEl = document.getElementById('mmDetail');
+  const wrapEl = document.getElementById('mmMapWrap');
+  if(!svg) return; // slide not present
+
+  const COLW = 190, ROWH = 88, NODEW = 158, NODEH = 58;
+  let zoom = 1, panX = 24, panY = 24, selected = MM.initial;
+
+  function naturalCompare(a,b){ return a.localeCompare(b, 'ca'); }
+
+  function computeLayout(){
+    const slotsSet = Array.from(new Set(MM.nodes.map(n=>n.slot_value))).sort((a,b)=>a-b);
+    const slotIndex = {}; slotsSet.forEach((s,i)=>slotIndex[s]=i);
+    const minSlot = slotsSet[0], maxSlot = slotsSet[slotsSet.length-1];
+    const byIdx = {};
+    MM.nodes.forEach(n=>{ const idx=slotIndex[n.slot_value]; (byIdx[idx]=byIdx[idx]||[]).push(n); });
+    const maxCount = Math.max(...Object.values(byIdx).map(a=>a.length), 1);
+    const posOf = {};
+    Object.keys(byIdx).forEach(idx=>{
+      const arr = byIdx[idx].slice().sort((a,b)=>naturalCompare(a.name,b.name));
+      const totalH = arr.length*ROWH;
+      const containerH = maxCount*ROWH + 70;
+      const startY = 50 + (containerH-totalH)/2;
+      arr.forEach((n,i)=>{
+        posOf[n.id] = { x: 40+idx*COLW, y: startY+i*ROWH, w: NODEW, h: NODEH };
+      });
+    });
+    const width = 40 + slotsSet.length*COLW + NODEW + 40;
+    const height = 50 + maxCount*ROWH + 90;
+    return {posOf, width, height, slots:slotsSet, slotIndex, minSlot, maxSlot};
+  }
+
+  function edgePath(x1,y1,x2,y2){
+    const dx = Math.max(50, (x2-x1)*0.5);
+    return `M ${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}`;
+  }
+  function roundedTop(x,y,w,h,r){
+    r = Math.min(r, w/2, h);
+    return `M${x},${y+h} V${y+r} A${r},${r} 0 0 1 ${x+r},${y} H${x+w-r} A${r},${r} 0 0 1 ${x+w},${y+r} V${y+h} Z`;
+  }
+
+  function slotLabelOf(v){ const n = MM.nodes.find(n=>n.slot_value===v); return n ? n.slot : String(v); }
+
+  function render(){
+    const layout = computeLayout();
+    const availW = canvasArea.clientWidth || 600, availH = canvasArea.clientHeight || 420;
+    svg.setAttribute('width', Math.max(layout.width*zoom, availW));
+    svg.setAttribute('height', Math.max(layout.height*zoom, availH));
+    svg.innerHTML = '';
+    const g = document.createElementNS(NS,'g');
+    g.setAttribute('transform', `translate(${panX},${panY}) scale(${zoom})`);
+    svg.appendChild(g);
+
+    // level columns
+    layout.slots.forEach((s,idx)=>{
+      const x = 40+idx*COLW;
+      const line = document.createElementNS(NS,'line');
+      line.setAttribute('x1', x-10); line.setAttribute('x2', x-10);
+      line.setAttribute('y1', 8); line.setAttribute('y2', layout.height);
+      line.setAttribute('stroke', 'rgba(93,122,140,.18)'); line.setAttribute('stroke-width','1');
+      g.appendChild(line);
+      const t = document.createElementNS(NS,'text');
+      t.setAttribute('x', x+NODEW/2); t.setAttribute('y', 28);
+      t.setAttribute('text-anchor','middle'); t.setAttribute('font-size','11');
+      t.setAttribute('font-family','IBM Plex Mono, monospace'); t.setAttribute('font-weight','600');
+      t.setAttribute('fill', '#5D7A8C');
+      t.textContent = 'NIVELL ' + slotLabelOf(s);
+      g.appendChild(t);
+    });
+
+    // edges
+    const edgeLayer = document.createElementNS(NS,'g');
+    g.appendChild(edgeLayer);
+    MM.edges.forEach(e=>{
+      const p1 = layout.posOf[e.from], p2 = layout.posOf[e.to];
+      if(!p1||!p2) return;
+      const isSel = selected && (e.from===selected || e.to===selected);
+      const x1 = p1.x+p1.w, y1 = p1.y+p1.h/2;
+      const x2 = p2.x, y2 = p2.y+p2.h/2;
+      const path = document.createElementNS(NS,'path');
+      path.setAttribute('d', edgePath(x1,y1,x2,y2));
+      const color = e.skip ? '#B9821E' : '#3E5A6C';
+      path.setAttribute('fill','none');
+      path.setAttribute('stroke', isSel ? color : '#CBD3D2');
+      path.setAttribute('stroke-width', isSel ? 3.4 : 1.3);
+      if(e.skip) path.setAttribute('stroke-dasharray','7,6');
+      path.setAttribute('opacity', selected ? (isSel?1:0.2) : 0.55);
+      edgeLayer.appendChild(path);
+
+      if(isSel){
+        const mx=(x1+x2)/2, my=(y1+y2)/2;
+        const label = e.pct+'%';
+        const wpx = 20+label.length*9.5;
+        const bg = document.createElementNS(NS,'rect');
+        bg.setAttribute('x', mx-wpx/2); bg.setAttribute('y', my-13);
+        bg.setAttribute('width', wpx); bg.setAttribute('height', 26);
+        bg.setAttribute('rx', 13); bg.setAttribute('fill', color);
+        bg.setAttribute('stroke', '#fff'); bg.setAttribute('stroke-width','2');
+        edgeLayer.appendChild(bg);
+        const txt = document.createElementNS(NS,'text');
+        txt.setAttribute('x', mx); txt.setAttribute('y', my+5);
+        txt.setAttribute('text-anchor','middle'); txt.setAttribute('font-size','14');
+        txt.setAttribute('font-family','IBM Plex Mono, monospace'); txt.setAttribute('font-weight','700');
+        txt.setAttribute('fill', '#fff');
+        txt.textContent = label;
+        edgeLayer.appendChild(txt);
+      }
+    });
+
+    // nodes
+    const nodeLayer = document.createElementNS(NS,'g');
+    g.appendChild(nodeLayer);
+    MM.nodes.forEach(n=>{
+      const pos = layout.posOf[n.id];
+      if(!pos) return;
+      const isEntry = n.id === MM.initial;
+      const isSelected = selected === n.id;
+
+      const grp = document.createElementNS(NS,'g');
+      grp.style.cursor = 'pointer';
+
+      const shadow = document.createElementNS(NS,'rect');
+      shadow.setAttribute('x', pos.x); shadow.setAttribute('y', pos.y+3);
+      shadow.setAttribute('width', pos.w); shadow.setAttribute('height', pos.h);
+      shadow.setAttribute('rx', 13); shadow.setAttribute('fill','rgba(38,42,46,.10)');
+      grp.appendChild(shadow);
+
+      const rect = document.createElementNS(NS,'rect');
+      rect.setAttribute('x', pos.x); rect.setAttribute('y', pos.y);
+      rect.setAttribute('width', pos.w); rect.setAttribute('height', pos.h);
+      rect.setAttribute('rx', 13);
+      rect.setAttribute('fill', '#fff');
+      rect.setAttribute('stroke', isSelected ? '#E2A930' : (isEntry ? '#5D7A8C' : '#D9D2C0'));
+      rect.setAttribute('stroke-width', isSelected ? 2.6 : (isEntry ? 2 : 1.3));
+      grp.appendChild(rect);
+
+      const bar = document.createElementNS(NS,'path');
+      bar.setAttribute('d', roundedTop(pos.x, pos.y, pos.w, 15, 13));
+      bar.setAttribute('fill', isEntry ? '#E2A930' : '#5D7A8C');
+      grp.appendChild(bar);
+
+      if(isEntry){
+        const badge = document.createElementNS(NS,'text');
+        badge.setAttribute('x', pos.x+pos.w-10); badge.setAttribute('y', pos.y-6);
+        badge.setAttribute('text-anchor','end'); badge.setAttribute('font-size','9');
+        badge.setAttribute('font-family','IBM Plex Mono, monospace'); badge.setAttribute('font-weight','700');
+        badge.setAttribute('fill', '#B9821E');
+        badge.textContent = '★ INICI';
+        grp.appendChild(badge);
+      }
+
+      const label = document.createElementNS(NS,'text');
+      label.setAttribute('x', pos.x+pos.w/2); label.setAttribute('y', pos.y+33);
+      label.setAttribute('text-anchor','middle'); label.setAttribute('font-size','12.5');
+      label.setAttribute('font-family','Inter, sans-serif'); label.setAttribute('font-weight','700');
+      label.setAttribute('fill', '#262A2E');
+      let nm = n.name; if(nm.length>22) nm = nm.slice(0,21)+'…';
+      label.textContent = nm;
+      grp.appendChild(label);
+
+      const sub = document.createElementNS(NS,'text');
+      sub.setAttribute('x', pos.x+pos.w/2); sub.setAttribute('y', pos.y+48);
+      sub.setAttribute('text-anchor','middle'); sub.setAttribute('font-size','10');
+      sub.setAttribute('font-family','IBM Plex Mono, monospace'); sub.setAttribute('fill','#666B62');
+      sub.textContent = (n.hours ? n.hours+'h · ' : '') + 'niv.' + n.slot;
+      grp.appendChild(sub);
+
+      grp.addEventListener('click', ()=>{ selected = (selected===n.id) ? null : n.id; render(); updateDetail(); });
+      nodeLayer.appendChild(grp);
+    });
+  }
+
+  function updateDetail(){
+    if(!selected){
+      detailEl.innerHTML = '<div class="mm-detail-empty">Selecciona un projecte del mapa per veure el detall, les hores i les connexions de sortida.</div>';
+      return;
+    }
+    const n = byId[selected];
+    const isEntry = n.id === MM.initial;
+    const outEdges = MM.edges.filter(e=>e.from===selected).sort((a,b)=>b.pct-a.pct);
+    const badges = [
+      `<span class="d-badge${isEntry?' entry':''}">${isEntry?'★ Inici':'Nivell '+n.slot}</span>`,
+      n.hours ? `<span class="d-badge">${n.hours} h</span>` : ''
+    ].join('');
+    const skillsSorted = (n.skills || []).slice().sort((a,b)=>b.r-a.r);
+    const skillsHtml = skillsSorted.map(s=>`<span class="d-skill">${s.n}<span class="xp">+${s.r*4} XP</span></span>`).join('');
+    const edgesHtml = outEdges.length ? outEdges.map(e=>{
+      const target = byId[e.to];
+      return `<div class="d-edge-row">
+        <div class="d-edge-name"><span>${target ? target.name : '—'}</span>${target ? `<span class="d-edge-lvl">Nivell ${target.slot}</span>` : ''}</div>
+        <span class="d-edge-pct">${e.pct}%</span>
+      </div>`;
+    }).join('') : '<div class="mm-detail-empty" style="margin:0;">Sense connexions de sortida definides.</div>';
+
+    detailEl.innerHTML = `
+      <div class="d-title">${n.name}</div>
+      <div class="d-badges">${badges}</div>
+      <div class="d-desc">${n.desc}</div>
+      <div class="d-sub">Habilitats treballades<span class="d-sub-count">${skillsSorted.length}</span></div>
+      <div class="d-skills">${skillsHtml}</div>
+      <div class="d-sub">Connexions de sortida</div>
+      <div class="d-edges">${edgesHtml}</div>
+    `;
+  }
+
+  function fitView(){
+    const layout = computeLayout();
+    const availW = canvasArea.clientWidth-16, availH = canvasArea.clientHeight-16;
+    const z = Math.min(availW/layout.width, availH/layout.height, 1.1);
+    zoom = Math.max(z, 0.3);
+    panX = 16; panY = 16;
+    render();
+  }
+
+  let dragging=false, lastX=0, lastY=0;
+  canvasArea.addEventListener('mousedown', (e)=>{ dragging=true; lastX=e.clientX; lastY=e.clientY; canvasArea.classList.add('dragging'); });
+  window.addEventListener('mouseup', ()=>{ dragging=false; canvasArea.classList.remove('dragging'); });
+  window.addEventListener('mousemove', (e)=>{
+    if(!dragging) return;
+    panX += (e.clientX-lastX); panY += (e.clientY-lastY);
+    lastX=e.clientX; lastY=e.clientY;
+    render();
+  });
+  canvasArea.addEventListener('wheel', (e)=>{
+    e.preventDefault();
+    const delta = e.deltaY>0 ? 0.9 : 1.1;
+    zoom = Math.min(Math.max(zoom*delta, 0.2), 3);
+    render();
+  }, {passive:false});
+
+  document.getElementById('mmZoomIn').addEventListener('click', ()=>{ zoom=Math.min(zoom*1.2,3); render(); });
+  document.getElementById('mmZoomOut').addEventListener('click', ()=>{ zoom=Math.max(zoom*0.8,0.2); render(); });
+  document.getElementById('mmZoomReset').addEventListener('click', fitView);
+
+  const expandBtn = document.getElementById('mmExpandBtn');
+  expandBtn.addEventListener('click', ()=>{
+    wrapEl.classList.toggle('expanded');
+    expandBtn.textContent = wrapEl.classList.contains('expanded') ? 'Reduir' : 'Ampliar';
+    setTimeout(fitView, 60);
+  });
+  window.addEventListener('resize', ()=>{ fitView(); });
+
+  // render only once the slide becomes visible for the first time (correct sizing)
+  let mmInited = false;
+  function tryInit(){
+    if(mmInited) return;
+    if(wrapEl.offsetParent !== null){ mmInited = true; fitView(); updateDetail(); }
+  }
+  tryInit();
+  document.querySelectorAll('.navdots button, #prevBtn, #nextBtn, .index-item').forEach(el=>{
+    el.addEventListener('click', ()=>setTimeout(tryInit, 520));
+  });
+  window.addEventListener('keydown', ()=>setTimeout(tryInit, 520));
+})();
+</script>
+</body>
+</html>
